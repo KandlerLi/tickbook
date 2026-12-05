@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% set nav = "defaults" %}
 {% block title %}{{ t("defaults.title") }} · tickbook{% endblock %}
+{% from "_dialog.html" import dialog with context %}
 {% macro default_fields(d=None, month_fields=True) %}
-  <label>{{ t("field.name") }} <input name="name" value="{{ d.name if d else '' }}" required></label>
+  <label>{{ t("field.name") }} <input name="name" value="{{ d.name if d else '' }}" required {% if not d %}autofocus{% endif %}></label>
   <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" value="{{ fmt_input(d.amount) if d else '' }}" required></label>
   <label>{{ t("field.kind") }}
     <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if (d and d.kind == k) or (not d and k == "expense") %}selected{% endif %}>{{ t("kind1." ~ k) }}</option>{% endfor %}</select>
@@ -45,45 +46,66 @@
 <ul class="entries defaults">
 {% for d in items %}
   <li class="entry">
-    <details class="detail">
-      <summary>
-        <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
-        <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("field.interval") }} {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
-        <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
-      </summary>
-      <div class="panels">
-        <form method="post" action="/defaults/{{ d.id }}/change" class="grid">
-          <h3 class="wide">{{ t("defaults.change_from") }}</h3>
+    <button type="button" class="row" data-open="dlg-d{{ d.id }}">
+      <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
+      <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
+      <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
+    </button>
+    {% call dialog("dlg-d" ~ d.id, d.name) %}
+      <div class="tabs" role="radiogroup">
+        <input type="radio" name="tab-{{ d.id }}" id="tab-{{ d.id }}-change" checked>
+        <label for="tab-{{ d.id }}-change">{{ t("defaults.change_from") }}</label>
+        <input type="radio" name="tab-{{ d.id }}" id="tab-{{ d.id }}-end">
+        <label for="tab-{{ d.id }}-end">{{ t("defaults.tab_end") }}</label>
+        <input type="radio" name="tab-{{ d.id }}" id="tab-{{ d.id }}-correct">
+        <label for="tab-{{ d.id }}-correct">{{ t("defaults.tab_correct") }}</label>
+
+        <form method="post" action="/defaults/{{ d.id }}/change" class="grid panel panel-change">
           <p class="hint wide">{{ t("defaults.change_from_help") }}</p>
           <label>{{ t("field.valid_from") }} <input name="from_month" type="month" value="{{ this_month if this_month > d.valid_from else d.valid_from }}" required></label>
           {{ default_fields(d, month_fields=False) }}
-          <div class="actions wide"><button>{{ t("action.save") }}</button></div>
+          <div class="actions wide">
+            <button>{{ t("action.save") }}</button>
+            <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+          </div>
         </form>
-        <form method="post" action="/defaults/{{ d.id }}/end" class="inline">
+
+        <form method="post" action="/defaults/{{ d.id }}/end" class="grid panel panel-end">
+          <p class="hint wide">{{ t("defaults.end_help") }}</p>
           <label>{{ t("defaults.end") }} <input name="until" type="month" value="{{ d.valid_until or '' }}"></label>
-          <button>{{ t("action.save") }}</button>
+          <div class="actions wide">
+            <button>{{ t("action.save") }}</button>
+            <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+          </div>
         </form>
-        <details>
-          <summary>{{ t("defaults.correct") }}</summary>
+
+        <div class="panel panel-correct">
           <form method="post" action="/defaults/{{ d.id }}/correct" class="grid">
+            <p class="hint wide">{{ t("defaults.correct_help") }}</p>
             {{ default_fields(d) }}
-            <div class="actions wide"><button>{{ t("action.save") }}</button></div>
+            <div class="actions wide">
+              <button>{{ t("action.save") }}</button>
+              <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            </div>
           </form>
-          <form method="post" action="/defaults/{{ d.id }}/delete" hx-confirm="{{ t('defaults.delete_confirm') }}">
-            <button class="danger">{{ t("entry.delete") }}</button>
+          <form method="post" action="/defaults/{{ d.id }}/delete" class="actions" hx-confirm="{{ t('defaults.delete_confirm') }}">
+            <button class="danger push">{{ t("entry.delete") }}</button>
           </form>
-        </details>
+        </div>
       </div>
-    </details>
+    {% endcall %}
   </li>
 {% endfor %}
 </ul>
 
-<details class="add" {% if not items %}open{% endif %}>
-  <summary>+ {{ t("defaults.new") }}</summary>
+<button type="button" class="add" data-open="dlg-new">+ {{ t("defaults.new") }}</button>
+{% call dialog("dlg-new", t("defaults.new")) %}
   <form method="post" action="/defaults" class="grid">
     {{ default_fields() }}
-    <div class="actions wide"><button>{{ t("action.add") }}</button></div>
+    <div class="actions wide">
+      <button>{{ t("action.add") }}</button>
+      <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+    </div>
   </form>
-</details>
+{% endcall %}
 {% endblock %}

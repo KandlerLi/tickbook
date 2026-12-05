@@ -261,3 +261,20 @@ section.card h2 { margin-top: .9rem; }
 .empty, .intro { color: var(--muted); }
 .plain { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .plain li { display: flex; align-items: center; gap: .2rem; padding: .2rem .3rem .2rem .7rem; border-radius: 999px; background: var(--surface-2); }
+
+/* Segmented tabs inside a dialog, CSS only: a checked radio shows its panel. */
+.tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .6rem; }
+.tabs > input { position: absolute; opacity: 0; pointer-events: none; }
+.tabs > label {
+  flex: 1 1 auto; text-align: center; cursor: pointer;
+  padding: .45rem .7rem; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); font-size: .9rem; font-weight: 500;
+}
+.tabs > input:checked + label { background: var(--accent-soft); color: var(--accent); }
+.tabs > input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tabs > .panel { display: none; flex-basis: 100%; }
+.tabs:has(> input:nth-of-type(1):checked) > .panel-change,
+.tabs:has(> input:nth-of-type(2):checked) > .panel-end,
+.tabs:has(> input:nth-of-type(3):checked) > .panel-correct { display: grid; }
+.panel-correct { gap: .4rem; }
+.icon-close:focus:not(:focus-visible) { outline: none; }
