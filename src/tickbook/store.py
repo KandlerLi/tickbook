@@ -1,8 +1,14 @@
 """SQLite access, always scoped to one user."""
 
+import json
 import sqlite3
+from datetime import date
 
-from .domain import Default, Entry, Override, add_months, entries_for_month, summarize
+from . import tokens
+from .domain import (
+    INTERVALS, KINDS, Default, Entry, Override, add_months, entries_for_month, is_month, parse_amount,
+    summarize,
+)
 
 
 def get_or_create_user(conn: sqlite3.Connection, username: str) -> sqlite3.Row:
@@ -126,6 +132,45 @@ def reorder_defaults(conn, user_id: int, ids: list[int]) -> None:
 
 def delete_default(conn, user_id: int, default_id: int) -> None:
     conn.execute("DELETE FROM defaults WHERE id = ? AND user_id = ?", (default_id, user_id))
+
+
+def default_fields(conn, user_id: int, form: dict) -> dict:
+    """Validated default fields from a form; raises ValueError with an error key."""
+    fields = {}
+    if "name" in form:
+        if not form["name"].strip():
+            raise ValueError("name")
+        fields["name"] = form["name"].strip()
+    if "kind" in form:
+        if form["kind"] not in KINDS:
+            raise ValueError("amount")
+        fields["kind"] = form["kind"]
+    if "amount" in form:
+        try:
+            fields["amount"] = parse_amount(form["amount"])
+        except ValueError:
+            raise ValueError("amount") from None
+        if fields["amount"] < 0:
+            raise ValueError("amount")
+    if "category_id" in form:
+        cid = form["category_id"]
+        fields["category_id"] = own_category(conn, user_id, int(cid)) if cid.isdigit() else None
+    for key in ("valid_from", "valid_until"):
+        if key in form:
+            value = form[key].strip() or None
+            if value is not None and not is_month(value):
+                raise ValueError("month")
+            fields[key] = value
+    if "valid_from" in fields and fields["valid_from"] is None:
+        raise ValueError("month")
+    if fields.get("valid_until") and fields.get("valid_from") and fields["valid_until"] < fields["valid_from"]:
+        raise ValueError("month")
+    if "interval_months" in form:
+        fields["interval_months"] = int(form["interval_months"]) if form["interval_months"] in map(str, INTERVALS) else 1
+    if "day" in form:
+        day = form["day"].strip()
+        fields["day"] = int(day) if day.isdigit() and 1 <= int(day) <= 31 else None
+    return fields
 
 
 def change_default_from(conn, user_id: int, default_id: int, month: str, **fields) -> int:
@@ -356,3 +401,60 @@ def delete_balance(conn, user_id: int, balance_id: int) -> None:
         "(SELECT id FROM accounts WHERE user_id = ?)",
         (balance_id, user_id),
     )
+
+
+# API tokens
+
+def api_tokens(conn, user_id: int) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM api_tokens WHERE user_id = ? ORDER BY name COLLATE NOCASE, id", (user_id,)
+    ).fetchall()
+
+
+def create_token(conn, user_id: int, name: str, permissions: dict, expires_at: str | None,
+                 client_name: str | None = None) -> str:
+    """Store a new token and return its secret, which is never stored itself."""
+    secret, digest, hint = tokens.new_secret()
+    conn.execute(
+        "INSERT INTO api_tokens (user_id, name, secret_hash, secret_hint, permissions, client_name, expires_at) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (user_id, name, digest, hint, json.dumps(permissions), client_name, expires_at),
+    )
+    return secret
+
+
+def update_token(conn, user_id: int, token_id: int, name: str, permissions: dict) -> bool:
+    return conn.execute(
+        "UPDATE api_tokens SET name = ?, permissions = ? WHERE id = ? AND user_id = ?",
+        (name, json.dumps(permissions), token_id, user_id),
+    ).rowcount == 1
+
+
+def regenerate_token(conn, user_id: int, token_id: int, expires_at: str | None) -> str | None:
+    """A new secret and expiry for the same name and permissions; the old secret stops working."""
+    secret, digest, hint = tokens.new_secret()
+    changed = conn.execute(
+        "UPDATE api_tokens SET secret_hash = ?, secret_hint = ?, expires_at = ? WHERE id = ? AND user_id = ?",
+        (digest, hint, expires_at, token_id, user_id),
+    ).rowcount
+    return secret if changed else None
+
+
+def delete_token(conn, user_id: int, token_id: int) -> None:
+    conn.execute("DELETE FROM api_tokens WHERE id = ? AND user_id = ?", (token_id, user_id))
+
+
+def authenticate_token(conn, secret: str, today: str | None = None) -> tuple[int, dict] | None:
+    """(user id, permissions) for a valid, unexpired secret; records the day it was used."""
+    if not secret.startswith(tokens.PREFIX):
+        return None
+    today = today or date.today().isoformat()
+    row = conn.execute(
+        "SELECT id, user_id, permissions, expires_at, last_used_on FROM api_tokens WHERE secret_hash = ?",
+        (tokens.hash_secret(secret),),
+    ).fetchone()
+    if row is None or (row["expires_at"] and row["expires_at"] < today):
+        return None
+    if row["last_used_on"] != today:
+        conn.execute("UPDATE api_tokens SET last_used_on = ? WHERE id = ?", (today, row["id"]))
+    return row["user_id"], json.loads(row["permissions"])

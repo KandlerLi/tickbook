@@ -8,6 +8,24 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+### Added
+
+- An MCP server at `/mcp`, so AI assistants such as Claude Code can read
+  the book and, if allowed, tick entries off or change the plan. 19 tools
+  cover months, defaults and accounts; there are no delete tools.
+- API tokens on the settings page with permissions per area (months: read,
+  tick off, or read and write; defaults and accounts: read, or read and
+  write) and an expiry. Name and permissions can be changed later; a token
+  can be regenerated or revoked, and shows when it was last used. Only a
+  hash of each token is stored.
+
+### Self-hosting
+
+- To use MCP, let `/mcp` bypass your proxy's login (see the self-hosting
+  guide). It accepts only API tokens and ignores the username header.
+
 ## [1.0.1] - 2026-12-05
 
 ### Fixed
@@ -43,6 +61,7 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/KandlerLi/tickbook/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/KandlerLi/tickbook/releases/tag/v1.0.0

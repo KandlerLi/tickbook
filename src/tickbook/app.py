@@ -1,3 +1,5 @@
+import contextlib
+import json
 import os
 import sqlite3
 from dataclasses import dataclass, field
@@ -10,14 +12,15 @@ from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.routing import Route
 
-from . import db, networth, sankey, store, theme
+from . import db, mcp_server, networth, sankey, store, theme, tokens
 from .domain import (
-    KINDS, add_months, current_month, format_amount, format_percent, is_month, parse_amount, summarize,
+    INTERVALS, KINDS, add_months, current_month, format_amount, format_percent, is_month, parse_amount,
+    summarize,
 )
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
-INTERVALS = (1, 3, 6, 12)
 
 
 @dataclass(frozen=True)
@@ -72,7 +75,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     conn = db.connect(settings.db_path)
     db.migrate(conn)
 
-    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    mcp_app, mcp_manager = mcp_server.create(conn)
+
+    @contextlib.asynccontextmanager
+    async def lifespan(_app):
+        async with mcp_manager.run():
+            yield
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    # A Route, not a Mount: a Mount would redirect POST /mcp to /mcp/.
+    app.router.routes.append(Route("/mcp", endpoint=mcp_app, methods=["GET", "POST", "DELETE"]))
     app.mount("/static", StaticFiles(directory=str(resources.files("tickbook") / "static")), name="static")
     templates = Jinja2Templates(directory=str(resources.files("tickbook") / "templates"))
     templates.env.globals["version"] = metadata.version("tickbook")
@@ -80,9 +92,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def guard(request: Request, call_next):
         # Authelia's cookie is SameSite=Lax already; this also refuses cross-site form posts.
-        if request.method not in ("GET", "HEAD") and request.headers.get("sec-fetch-site") in (
-            "cross-site", "same-site"
-        ):
+        # /mcp authenticates by bearer token, which browsers never send on their own.
+        if request.method not in ("GET", "HEAD") and request.url.path != "/mcp" and request.headers.get(
+            "sec-fetch-site"
+        ) in ("cross-site", "same-site"):
             return PlainTextResponse("cross-site request refused", status_code=403)
         response = await call_next(request)
         response.headers.update(SECURITY_HEADERS)
@@ -287,44 +300,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Defaults
 
-    def default_fields(c: Ctx, form: dict) -> dict:
-        """Validated default fields from a form; raises ValueError with an error key."""
-        fields = {}
-        if "name" in form:
-            if not form["name"].strip():
-                raise ValueError("name")
-            fields["name"] = form["name"].strip()
-        if "kind" in form:
-            if form["kind"] not in KINDS:
-                raise ValueError("amount")
-            fields["kind"] = form["kind"]
-        if "amount" in form:
-            try:
-                fields["amount"] = parse_amount(form["amount"])
-            except ValueError:
-                raise ValueError("amount") from None
-            if fields["amount"] < 0:
-                raise ValueError("amount")
-        if "category_id" in form:
-            cid = form["category_id"]
-            fields["category_id"] = store.own_category(c.conn, c.uid, int(cid)) if cid.isdigit() else None
-        for key in ("valid_from", "valid_until"):
-            if key in form:
-                value = form[key].strip() or None
-                if value is not None and not is_month(value):
-                    raise ValueError("month")
-                fields[key] = value
-        if "valid_from" in fields and fields["valid_from"] is None:
-            raise ValueError("month")
-        if fields.get("valid_until") and fields.get("valid_from") and fields["valid_until"] < fields["valid_from"]:
-            raise ValueError("month")
-        if "interval_months" in form:
-            fields["interval_months"] = int(form["interval_months"]) if form["interval_months"] in map(str, INTERVALS) else 1
-        if "day" in form:
-            day = form["day"].strip()
-            fields["day"] = int(day) if day.isdigit() and 1 <= int(day) <= 31 else None
-        return fields
-
     @app.get("/defaults", response_class=HTMLResponse)
     def defaults_view(request: Request, c: C, month: str = "", expired: str = ""):
         items = store.defaults(c.conn, c.uid)
@@ -351,7 +326,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def create_default(request: Request, c: C):
         form = dict(await request.form())
         try:
-            fields = default_fields(c, form)
+            fields = store.default_fields(c.conn, c.uid, form)
             for required in ("name", "kind", "amount", "valid_from"):
                 if required not in fields:
                     raise ValueError("name" if required == "name" else "amount")
@@ -373,7 +348,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not is_month(month):
             return back("/defaults", "month")
         try:
-            fields = default_fields(c, form)
+            fields = store.default_fields(c.conn, c.uid, form)
             store.change_default_from(c.conn, c.uid, default_id, month, **fields)
         except ValueError as err:
             return back("/defaults", str(err))
@@ -396,7 +371,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if store.get_default(c.conn, c.uid, default_id) is None:
             raise HTTPException(404)
         try:
-            fields = default_fields(c, dict(await request.form()))
+            fields = store.default_fields(c.conn, c.uid, dict(await request.form()))
         except ValueError as err:
             return back("/defaults", str(err))
         store.update_default(c.conn, c.uid, default_id, **fields)
@@ -484,9 +459,70 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Settings
 
+    def settings_page(request: Request, c: Ctx, **extra) -> HTMLResponse:
+        rows = store.api_tokens(c.conn, c.uid)
+        scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
+        response = render(
+            request, c, "settings.html",
+            api_tokens=[dict(r) | {"permissions": json.loads(r["permissions"])} for r in rows],
+            token_areas=tokens.AREAS,
+            read_only=tokens.READ_ONLY,
+            expiry_days=tokens.EXPIRY_DAYS,
+            default_expiry=tokens.DEFAULT_EXPIRY,
+            mcp_url=f"{scheme}://{request.url.netloc}/mcp",
+            today=date.today().isoformat(),
+            **extra,
+        )
+        if "new_secret" in extra:
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     @app.get("/settings", response_class=HTMLResponse)
     def settings_view(request: Request, c: C):
-        return render(request, c, "settings.html")
+        return settings_page(request, c)
+
+    # API tokens: the secret is shown once, in the response to the request that made it.
+
+    @app.post("/settings/tokens")
+    async def create_token(request: Request, c: C):
+        form = dict(await request.form())
+        name = str(form.get("name", "")).strip()
+        if not name:
+            return back("/settings", "name")
+        try:
+            expires = tokens.expiry_from(str(form.get("expiry", "")), str(form.get("expiry_custom", "")))
+        except ValueError:
+            return back("/settings", "expiry")
+        secret = store.create_token(c.conn, c.uid, name, tokens.permissions_from(form), expires)
+        return settings_page(request, c, new_secret=secret, new_secret_name=name)
+
+    @app.post("/settings/tokens/{token_id}")
+    async def edit_token(request: Request, token_id: int, c: C):
+        form = dict(await request.form())
+        name = str(form.get("name", "")).strip()
+        if not name:
+            return back("/settings", "name")
+        if not store.update_token(c.conn, c.uid, token_id, name, tokens.permissions_from(form)):
+            raise HTTPException(404)
+        return back("/settings#tokens")
+
+    @app.post("/settings/tokens/{token_id}/regenerate")
+    async def regenerate_token(request: Request, token_id: int, c: C):
+        form = dict(await request.form())
+        try:
+            expires = tokens.expiry_from(str(form.get("expiry", "")), str(form.get("expiry_custom", "")))
+        except ValueError:
+            return back("/settings", "expiry")
+        secret = store.regenerate_token(c.conn, c.uid, token_id, expires)
+        if secret is None:
+            raise HTTPException(404)
+        name = next(r["name"] for r in store.api_tokens(c.conn, c.uid) if r["id"] == token_id)
+        return settings_page(request, c, new_secret=secret, new_secret_name=name)
+
+    @app.post("/settings/tokens/{token_id}/delete")
+    def delete_token(token_id: int, c: C):
+        store.delete_token(c.conn, c.uid, token_id)
+        return back("/settings#tokens")
 
     @app.post("/settings/locale")
     def set_locale(c: C, locale: Annotated[str, Form()] = ""):

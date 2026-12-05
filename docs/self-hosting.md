@@ -55,6 +55,22 @@ The `authelia` middleware must forward `Remote-User` from Authelia's
 response (`authResponseHeaders=Remote-User,...`); Traefik then replaces
 whatever the browser sent.
 
+### The MCP endpoint
+
+AI clients reach tickbook's MCP server at `/mcp` with an API token, so
+that one path must bypass the proxy's login. That is safe because `/mcp`
+accepts only API tokens and ignores the username header entirely. Add a
+second router for it; Traefik prefers the longer rule:
+
+```yaml
+      - traefik.http.routers.tickbook-mcp.rule=Host(`tickbook.example.com`) && Path(`/mcp`)
+      - traefik.http.routers.tickbook-mcp.entrypoints=websecure
+      - traefik.http.routers.tickbook-mcp.tls=true
+      - traefik.http.routers.tickbook-mcp.service=tickbook
+```
+
+Leave this out if you don't use MCP: everything else keeps working.
+
 ## 🔀 Other proxies
 
 Any proxy that authenticates users and sets a header works. Point
@@ -106,6 +122,12 @@ this must end on your login page (a redirect or 401), never on tickbook:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' -H 'Remote-User: someone' https://tickbook.example.com/
+```
+
+If you added the MCP router, `/mcp` answers 401 without a token:
+
+```sh
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://tickbook.example.com/mcp   # 401
 ```
 
 Then sign in in the browser and open *Settings*: it says who you are signed

@@ -5,6 +5,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 
 KINDS = ("income", "expense")
+INTERVALS = (1, 3, 6, 12)
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
