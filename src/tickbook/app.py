@@ -1,0 +1,373 @@
+import os
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import date
+from importlib import resources
+from typing import Annotated
+from urllib.parse import urlencode
+
+from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from . import db, store
+from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
+from .i18n import LOCALES, month_label, negotiate, translate
+
+INTERVALS = (1, 3, 6, 12)
+
+
+@dataclass(frozen=True)
+class Settings:
+    db_path: str = "/data/tickbook.db"
+    auth_header: str = "Remote-User"
+    dev_user: str | None = None
+    default_locale: str = "en"
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        return cls(
+            db_path=os.environ.get("TICKBOOK_DB_PATH", cls.db_path),
+            auth_header=os.environ.get("TICKBOOK_AUTH_HEADER", cls.auth_header),
+            dev_user=os.environ.get("TICKBOOK_DEV_USER") or None,
+            default_locale=os.environ.get("TICKBOOK_DEFAULT_LOCALE", cls.default_locale),
+        )
+
+
+@dataclass
+class Ctx:
+    conn: sqlite3.Connection
+    user: sqlite3.Row
+    locale: str
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def uid(self) -> int:
+        return self.user["id"]
+
+    def t(self, key: str, **kw) -> str:
+        return translate(self.locale, key, **kw)
+
+
+SECURITY_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "same-origin",
+}
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or Settings.from_env()
+    conn = db.connect(settings.db_path)
+    db.migrate(conn)
+
+    app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    app.mount("/static", StaticFiles(directory=str(resources.files("tickbook") / "static")), name="static")
+    templates = Jinja2Templates(directory=str(resources.files("tickbook") / "templates"))
+
+    @app.middleware("http")
+    async def guard(request: Request, call_next):
+        # Authelia's cookie is SameSite=Lax already; this also refuses cross-site form posts.
+        if request.method not in ("GET", "HEAD") and request.headers.get("sec-fetch-site") in (
+            "cross-site", "same-site"
+        ):
+            return PlainTextResponse("cross-site request refused", status_code=403)
+        response = await call_next(request)
+        response.headers.update(SECURITY_HEADERS)
+        return response
+
+    def ctx(request: Request) -> Ctx:
+        username = request.headers.get(settings.auth_header) or settings.dev_user
+        if not username:
+            raise HTTPException(401, "not authenticated")
+        user = store.get_or_create_user(conn, username)
+        locale = negotiate(user["locale"], request.headers.get("accept-language"), settings.default_locale)
+        return Ctx(conn, user, locale)
+
+    C = Annotated[Ctx, Depends(ctx)]
+
+    def render(request: Request, c: Ctx, template: str, **context) -> HTMLResponse:
+        return templates.TemplateResponse(
+            request,
+            template,
+            {
+                "t": c.t,
+                "fmt": lambda cents: format_amount(cents, c.locale),
+                "fmt_input": lambda cents: "" if cents is None else f"{cents / 100:.2f}",
+                "month_label": lambda m: month_label(c.locale, m),
+                "user": c.user,
+                "locale": c.locale,
+                "locales": LOCALES,
+                "kinds": KINDS,
+                "intervals": INTERVALS,
+                "categories": store.categories(c.conn, c.uid),
+                "error": request.query_params.get("error"),
+                "this_month": current_month(),
+                **context,
+            },
+        )
+
+    def back(url: str, error: str | None = None) -> RedirectResponse:
+        return RedirectResponse(url + ("?" + urlencode({"error": error}) if error else ""), status_code=303)
+
+    def check_month(month: str) -> str:
+        if not is_month(month):
+            raise HTTPException(404)
+        return month
+
+    def amount_or_none(text: str | None) -> int | None:
+        return parse_amount(text) if text and text.strip() else None
+
+    @app.get("/healthz", include_in_schema=False)
+    def healthz():
+        conn.execute("SELECT 1")
+        return PlainTextResponse("ok")
+
+    @app.get("/")
+    def index(c: C):
+        return RedirectResponse(f"/m/{current_month()}", status_code=303)
+
+    # Month view
+
+    @app.get("/m/{month}", response_class=HTMLResponse)
+    def month_view(request: Request, month: str, c: C):
+        check_month(month)
+        entries = store.month_entries(c.conn, c.uid, month)
+        start, start_set = store.start_balance(c.conn, c.uid, month)
+        groups = {k: [e for e in entries if e.kind == k] for k in KINDS}
+        return render(
+            request, c, "month.html",
+            month=month,
+            prev=add_months(month, -1),
+            next=add_months(month, 1),
+            groups=groups,
+            summary=summarize(entries, start),
+            start_set=start_set,
+            category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
+            today=date.today().isoformat(),
+        )
+
+    @app.post("/m/{month}/start")
+    def set_start(month: str, c: C, start_balance: Annotated[str, Form()] = "",
+                  clear: Annotated[str, Form()] = ""):
+        url = f"/m/{check_month(month)}"
+        try:
+            value = None if clear else amount_or_none(start_balance)
+            store.set_start_balance(c.conn, c.uid, month, value)
+        except ValueError:
+            return back(url, "amount")
+        return back(url)
+
+    @app.post("/m/{month}/e/{key}/toggle")
+    def toggle(month: str, key: str, c: C):
+        check_month(month)
+        entry = next((e for e in store.month_entries(c.conn, c.uid, month) if e.key == key), None)
+        if entry is None:
+            raise HTTPException(404)
+        if entry.booked:
+            store.update_entry(c.conn, c.uid, month, key, booked=0, booked_amount=None, booked_on=None)
+        else:
+            store.update_entry(c.conn, c.uid, month, key, booked=1, booked_amount=entry.amount,
+                               booked_on=date.today().isoformat())
+        return back(f"/m/{month}#{key}")
+
+    @app.post("/m/{month}/e/{key}")
+    def edit_entry(
+        month: str, key: str, c: C,
+        name: Annotated[str, Form()] = "",
+        amount: Annotated[str, Form()] = "",
+        booked_amount: Annotated[str, Form()] = "",
+        category_id: Annotated[str, Form()] = "",
+        note: Annotated[str, Form()] = "",
+    ):
+        url = f"/m/{check_month(month)}"
+        try:
+            fields = {
+                "name": name.strip() or None,
+                "amount": amount_or_none(amount),
+                "category_id": store.own_category(c.conn, c.uid, int(category_id)) if category_id.isdigit() else None,
+                "note": note.strip() or None,
+            }
+            if booked_amount.strip():
+                fields["booked_amount"] = parse_amount(booked_amount)
+        except ValueError:
+            return back(url, "amount")
+        if key.startswith("e") and (fields["name"] is None or fields["amount"] is None):
+            return back(url, "name" if fields["name"] is None else "amount")
+        if not store.update_entry(c.conn, c.uid, month, key, **fields):
+            raise HTTPException(404)
+        return back(f"{url}#{key}")
+
+    @app.post("/m/{month}/e/{key}/remove")
+    def remove_entry(month: str, key: str, c: C):
+        check_month(month)
+        if key.startswith("e"):
+            store.delete_extra_entry(c.conn, c.uid, month, key)
+        elif not store.update_entry(c.conn, c.uid, month, key, removed=1):
+            raise HTTPException(404)
+        return back(f"/m/{month}")
+
+    @app.post("/m/{month}/e/{key}/restore")
+    def restore_entry(month: str, key: str, c: C):
+        check_month(month)
+        if not store.update_entry(c.conn, c.uid, month, key, removed=0):
+            raise HTTPException(404)
+        return back(f"/m/{month}#{key}")
+
+    @app.post("/m/{month}/entries")
+    def add_entry(
+        month: str, c: C,
+        name: Annotated[str, Form()] = "",
+        kind: Annotated[str, Form()] = "expense",
+        amount: Annotated[str, Form()] = "",
+        category_id: Annotated[str, Form()] = "",
+    ):
+        url = f"/m/{check_month(month)}"
+        if not name.strip():
+            return back(url, "name")
+        try:
+            cents = parse_amount(amount)
+        except ValueError:
+            return back(url, "amount")
+        if kind not in KINDS or cents < 0:
+            return back(url, "amount")
+        cat = store.own_category(c.conn, c.uid, int(category_id)) if category_id.isdigit() else None
+        store.add_entry(c.conn, c.uid, month, name.strip(), kind, cents, cat)
+        return back(url)
+
+    # Defaults
+
+    def default_fields(c: Ctx, form: dict) -> dict:
+        """Validated default fields from a form; raises ValueError with an error key."""
+        fields = {}
+        if "name" in form:
+            if not form["name"].strip():
+                raise ValueError("name")
+            fields["name"] = form["name"].strip()
+        if "kind" in form:
+            if form["kind"] not in KINDS:
+                raise ValueError("amount")
+            fields["kind"] = form["kind"]
+        if "amount" in form:
+            try:
+                fields["amount"] = parse_amount(form["amount"])
+            except ValueError:
+                raise ValueError("amount") from None
+            if fields["amount"] < 0:
+                raise ValueError("amount")
+        if "category_id" in form:
+            cid = form["category_id"]
+            fields["category_id"] = store.own_category(c.conn, c.uid, int(cid)) if cid.isdigit() else None
+        for key in ("valid_from", "valid_until"):
+            if key in form:
+                value = form[key].strip() or None
+                if value is not None and not is_month(value):
+                    raise ValueError("month")
+                fields[key] = value
+        if "valid_from" in fields and fields["valid_from"] is None:
+            raise ValueError("month")
+        if fields.get("valid_until") and fields.get("valid_from") and fields["valid_until"] < fields["valid_from"]:
+            raise ValueError("month")
+        if "interval_months" in form:
+            fields["interval_months"] = int(form["interval_months"]) if form["interval_months"] in map(str, INTERVALS) else 1
+        if "day" in form:
+            day = form["day"].strip()
+            fields["day"] = int(day) if day.isdigit() and 1 <= int(day) <= 31 else None
+        return fields
+
+    @app.get("/defaults", response_class=HTMLResponse)
+    def defaults_view(request: Request, c: C, month: str = ""):
+        items = store.defaults(c.conn, c.uid)
+        if is_month(month):
+            items = [d for d in items if d.occurs_in(month)]
+        kind_order = {k: i for i, k in enumerate(KINDS)}
+        items.sort(key=lambda d: (kind_order[d.kind], d.name.lower(), d.valid_from))
+        return render(
+            request, c, "defaults.html",
+            items=items,
+            filter_month=month if is_month(month) else "",
+            category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
+        )
+
+    @app.post("/defaults")
+    async def create_default(request: Request, c: C):
+        form = dict(await request.form())
+        try:
+            fields = default_fields(c, form)
+            for required in ("name", "kind", "amount", "valid_from"):
+                if required not in fields:
+                    raise ValueError("name" if required == "name" else "amount")
+        except ValueError as err:
+            return back("/defaults", str(err))
+        store.add_default(c.conn, c.uid, **fields)
+        return back("/defaults")
+
+    @app.post("/defaults/{default_id}/change")
+    async def change_default(request: Request, default_id: int, c: C):
+        form = dict(await request.form())
+        month = form.pop("from_month", "")
+        if not is_month(month):
+            return back("/defaults", "month")
+        try:
+            fields = default_fields(c, form)
+            store.change_default_from(c.conn, c.uid, default_id, month, **fields)
+        except ValueError as err:
+            return back("/defaults", str(err))
+        except LookupError:
+            raise HTTPException(404) from None
+        return back("/defaults")
+
+    @app.post("/defaults/{default_id}/end")
+    def end_default(default_id: int, c: C, until: Annotated[str, Form()] = ""):
+        d = store.get_default(c.conn, c.uid, default_id)
+        if d is None:
+            raise HTTPException(404)
+        if until and (not is_month(until) or until < d.valid_from):
+            return back("/defaults", "month")
+        store.update_default(c.conn, c.uid, default_id, valid_until=until or None)
+        return back("/defaults")
+
+    @app.post("/defaults/{default_id}/correct")
+    async def correct_default(request: Request, default_id: int, c: C):
+        if store.get_default(c.conn, c.uid, default_id) is None:
+            raise HTTPException(404)
+        try:
+            fields = default_fields(c, dict(await request.form()))
+        except ValueError as err:
+            return back("/defaults", str(err))
+        store.update_default(c.conn, c.uid, default_id, **fields)
+        return back("/defaults")
+
+    @app.post("/defaults/{default_id}/delete")
+    def remove_default(default_id: int, c: C):
+        store.delete_default(c.conn, c.uid, default_id)
+        return back("/defaults")
+
+    # Settings
+
+    @app.get("/settings", response_class=HTMLResponse)
+    def settings_view(request: Request, c: C):
+        return render(request, c, "settings.html")
+
+    @app.post("/settings/locale")
+    def set_locale(c: C, locale: Annotated[str, Form()] = ""):
+        store.set_locale(c.conn, c.uid, locale if locale in LOCALES else None)
+        return back("/settings")
+
+    @app.post("/settings/categories")
+    def add_category(c: C, name: Annotated[str, Form()] = ""):
+        if not name.strip():
+            return back("/settings", "name")
+        store.add_category(c.conn, c.uid, name.strip())
+        return back("/settings")
+
+    @app.post("/settings/categories/{category_id}/delete")
+    def delete_category(category_id: int, c: C):
+        store.delete_category(c.conn, c.uid, category_id)
+        return back("/settings")
+
+    return app

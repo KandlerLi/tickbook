@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% set nav = "defaults" %}
+{% block title %}{{ t("defaults.title") }} · tickbook{% endblock %}
+{% macro default_fields(d=None, month_fields=True) %}
+  <label>{{ t("field.name") }} <input name="name" value="{{ d.name if d else '' }}" required></label>
+  <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" value="{{ fmt_input(d.amount) if d else '' }}" required></label>
+  <label>{{ t("field.kind") }}
+    <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if (d and d.kind == k) or (not d and k == "expense") %}selected{% endif %}>{{ t("kind1." ~ k) }}</option>{% endfor %}</select>
+  </label>
+  <label>{{ t("field.category") }}
+    <select name="category_id">
+      <option value="">{{ t("field.none") }}</option>
+      {% for cat in categories %}<option value="{{ cat.id }}" {% if d and cat.id == d.category_id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{{ t("field.interval") }}
+    <select name="interval_months">{% for i in intervals %}<option value="{{ i }}" {% if d and d.interval_months == i %}selected{% endif %}>{{ t("interval." ~ i) }}</option>{% endfor %}</select>
+  </label>
+  <label>{{ t("field.day") }} <input name="day" type="number" min="1" max="31" value="{{ d.day if d and d.day else '' }}"></label>
+  {% if month_fields %}
+  <label>{{ t("field.valid_from") }} <input name="valid_from" type="month" value="{{ d.valid_from if d else this_month }}" required></label>
+  <label>{{ t("field.valid_until") }} <input name="valid_until" type="month" value="{{ d.valid_until if d and d.valid_until else '' }}" placeholder="{{ t('field.open_ended') }}"></label>
+  {% endif %}
+{% endmacro %}
+{% block content %}
+<h1>{{ t("defaults.title") }}</h1>
+<p class="intro">{{ t("defaults.intro") }}</p>
+
+<form method="get" action="/defaults" class="inline filter">
+  <label>{{ t("defaults.filter") }} <input type="month" name="month" value="{{ filter_month }}"></label>
+  <button>OK</button>
+  {% if filter_month %}<a href="/defaults">{{ t("defaults.all") }}</a>{% endif %}
+</form>
+
+{% if not items %}<p class="empty">{{ t("defaults.none") }}</p>{% endif %}
+<ul class="entries defaults">
+{% for d in items %}
+  <li class="entry">
+    <details class="detail">
+      <summary>
+        <span class="name">{{ d.name }}</span>
+        <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ d.valid_from }} – {{ d.valid_until or t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("field.interval") }} {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
+        <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
+      </summary>
+      <div class="panels">
+        <form method="post" action="/defaults/{{ d.id }}/change" class="grid">
+          <h3 class="wide">{{ t("defaults.change_from") }}</h3>
+          <p class="hint wide">{{ t("defaults.change_from_help") }}</p>
+          <label>{{ t("field.valid_from") }} <input name="from_month" type="month" value="{{ this_month if this_month > d.valid_from else d.valid_from }}" required></label>
+          {{ default_fields(d, month_fields=False) }}
+          <div class="actions wide"><button>{{ t("action.save") }}</button></div>
+        </form>
+        <form method="post" action="/defaults/{{ d.id }}/end" class="inline">
+          <label>{{ t("defaults.end") }} <input name="until" type="month" value="{{ d.valid_until or '' }}"></label>
+          <button>{{ t("action.save") }}</button>
+        </form>
+        <details>
+          <summary>{{ t("defaults.correct") }}</summary>
+          <form method="post" action="/defaults/{{ d.id }}/correct" class="grid">
+            {{ default_fields(d) }}
+            <div class="actions wide"><button>{{ t("action.save") }}</button></div>
+          </form>
+          <form method="post" action="/defaults/{{ d.id }}/delete" hx-confirm="{{ t('defaults.delete_confirm') }}">
+            <button class="danger">{{ t("entry.delete") }}</button>
+          </form>
+        </details>
+      </div>
+    </details>
+  </li>
+{% endfor %}
+</ul>
+
+<details class="add" {% if not items %}open{% endif %}>
+  <summary>+ {{ t("defaults.new") }}</summary>
+  <form method="post" action="/defaults" class="grid">
+    {{ default_fields() }}
+    <div class="actions wide"><button>{{ t("action.add") }}</button></div>
+  </form>
+</details>
+{% endblock %}

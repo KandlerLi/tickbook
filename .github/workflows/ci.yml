@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run tests in the image's test stage
+        run: docker build --target test .
+
+  publish:
+    name: Publish image
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Log in to GHCR
+        run: >-
+          echo "${{ secrets.GITHUB_TOKEN }}"
+          | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build image
+        run: >-
+          docker build --target runtime
+          --label org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          --label org.opencontainers.image.revision=${{ github.sha }}
+          -t ghcr.io/kandlerli/tickbook:${{ github.sha }}
+          -t ghcr.io/kandlerli/tickbook:main
+          .
+
+      # :main is the tag Renovate follows to bump the digest pinned in deployments.
+      - name: Push image
+        run: |
+          docker push ghcr.io/kandlerli/tickbook:${{ github.sha }}
+          docker push ghcr.io/kandlerli/tickbook:main
+
+      - name: Print pushed image digest
+        run: >-
+          docker inspect --format='{{index .RepoDigests 0}}'
+          ghcr.io/kandlerli/tickbook:${{ github.sha }}

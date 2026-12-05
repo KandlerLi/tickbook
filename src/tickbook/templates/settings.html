@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set nav = "settings" %}
+{% block title %}{{ t("settings.title") }} · tickbook{% endblock %}
+{% block content %}
+<h1>{{ t("settings.title") }}</h1>
+<p class="hint">{{ t("settings.signed_in", user=user.username) }}</p>
+
+<section>
+  <h2>{{ t("field.locale") }}</h2>
+  <form method="post" action="/settings/locale" class="inline">
+    <select name="locale" aria-label="{{ t('field.locale') }}">
+      {% for code, name in locales.items() %}<option value="{{ code }}" {% if code == locale %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <button>{{ t("action.save") }}</button>
+  </form>
+</section>
+
+<section>
+  <h2>{{ t("settings.categories") }}</h2>
+  <ul class="plain">
+    {% for cat in categories %}
+    <li>
+      {{ cat.name }}
+      <form method="post" action="/settings/categories/{{ cat.id }}/delete" class="inline">
+        <button class="link danger" aria-label="{{ t('entry.delete') }}: {{ cat.name }}">×</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <form method="post" action="/settings/categories" class="inline">
+    <input name="name" required aria-label="{{ t('field.name') }}">
+    <button>{{ t("action.add") }}</button>
+  </form>
+</section>
+{% endblock %}

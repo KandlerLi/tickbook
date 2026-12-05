@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "scrollIntoViewOnBoost": false}'>
+  <title>{% block title %}{{ t("app.title") }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/htmx-2.0.11.min.js" defer></script>
+</head>
+<body hx-boost="true">
+  <header class="topbar">
+    <a class="brand" href="/">✓ tickbook</a>
+    <nav>
+      <a href="/m/{{ this_month }}" {% if nav == "month" %}aria-current="page"{% endif %}>{{ t("nav.month") }}</a>
+      <a href="/defaults" {% if nav == "defaults" %}aria-current="page"{% endif %}>{{ t("nav.defaults") }}</a>
+      <a href="/settings" {% if nav == "settings" %}aria-current="page"{% endif %}>{{ t("nav.settings") }}</a>
+    </nav>
+  </header>
+  <main>
+    {% if error %}<p class="error" role="alert">{{ t("error." ~ error) }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

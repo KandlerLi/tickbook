@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set nav = "month" %}
+{% block title %}{{ month_label(month) }} · tickbook{% endblock %}
+{% block content %}
+<div class="month-head">
+  <a class="icon-btn" href="/m/{{ prev }}" aria-label="{{ t('month.prev') }}">‹</a>
+  <h1>{{ month_label(month) }}</h1>
+  <a class="icon-btn" href="/m/{{ next }}" aria-label="{{ t('month.next') }}">›</a>
+  {% if month != this_month %}<a class="today" href="/m/{{ this_month }}">{{ t("month.today") }}</a>{% endif %}
+</div>
+
+<section class="summary">
+  <div class="stat">
+    <span class="label">{{ t("summary.now") }}</span>
+    <span class="value big {% if summary.balance_now < 0 %}neg{% endif %}">{{ fmt(summary.balance_now) }} €</span>
+  </div>
+  <div class="stat">
+    <span class="label">{{ t("summary.end") }}</span>
+    <span class="value {% if summary.balance_end < 0 %}neg{% endif %}">{{ fmt(summary.balance_end) }} €</span>
+    <span class="hint">{{ t("summary.open", n=summary.open_count) }}</span>
+  </div>
+  <div class="stat">
+    <span class="label">{{ t("summary.free") }}</span>
+    <span class="value {% if summary.free < 0 %}neg{% endif %}">{{ fmt(summary.free) }} €</span>
+  </div>
+  <details class="stat start">
+    <summary>
+      <span class="label">{{ t("summary.start") }}</span>
+      <span class="value">{{ fmt(summary.start_balance) }} €</span>
+      <span class="hint">{{ t("summary.start_set") if start_set else t("summary.start_carried") }}</span>
+    </summary>
+    <form method="post" action="/m/{{ month }}/start" class="inline">
+      <input name="start_balance" inputmode="decimal" value="{{ fmt_input(summary.start_balance) if start_set else '' }}" placeholder="{{ fmt_input(summary.start_balance) }}" aria-label="{{ t('summary.start') }}">
+      <button>{{ t("summary.set_start") }}</button>
+      {% if start_set %}<button name="clear" value="1" class="danger">{{ t("summary.clear_start") }}</button>{% endif %}
+    </form>
+  </details>
+</section>
+
+{% set ns = namespace(any=false) %}
+{% for kind in kinds %}
+  {% set items = groups[kind] %}
+  {% if items %}
+  {% set ns.any = true %}
+  <section class="group">
+    <h2>{{ t("kind." ~ kind) }}</h2>
+    <ul class="entries">
+    {% for e in items %}
+      <li id="{{ e.key }}" class="entry {{ 'booked' if e.booked }} {{ 'removed' if e.removed }}">
+        {% if e.removed %}
+          <span class="name">{{ e.name }}</span>
+          <span class="hint">{{ t("entry.removed") }}</span>
+          <form method="post" action="/m/{{ month }}/e/{{ e.key }}/restore" class="inline">
+            <button class="link">{{ t("entry.restore") }}</button>
+          </form>
+        {% else %}
+          <form method="post" action="/m/{{ month }}/e/{{ e.key }}/toggle" class="tick">
+            <button class="check" aria-pressed="{{ 'true' if e.booked else 'false' }}" aria-label="{{ t('entry.untick') if e.booked else t('entry.tick') }}: {{ e.name }}">{{ "✓" if e.booked else "" }}</button>
+          </form>
+          <details class="detail">
+            <summary>
+              <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}</span>
+              {% if e.category_id in category_names %}<span class="cat">{{ category_names[e.category_id] }}</span>{% endif %}
+              <span class="amount {{ e.kind }}">
+                {{ "+" if e.kind == "income" else "−" }}{{ fmt(e.effective_amount) }} €
+                {% if e.booked and e.booked_amount is not none and e.booked_amount != e.amount %}
+                  <span class="hint">{{ t("entry.planned") }} {{ fmt(e.amount) }}</span>
+                {% endif %}
+              </span>
+            </summary>
+            <form method="post" action="/m/{{ month }}/e/{{ e.key }}" class="grid">
+              <label>{{ t("field.name") }} <input name="name" value="{{ e.name }}"></label>
+              <label>{{ t("field.amount") }} ({{ t("entry.planned") }}) <input name="amount" inputmode="decimal" value="{{ fmt_input(e.amount) }}"></label>
+              {% if e.booked %}<label>{{ t("entry.actual") }} <input name="booked_amount" inputmode="decimal" value="{{ fmt_input(e.booked_amount) }}"></label>{% endif %}
+              <label>{{ t("field.category") }}
+                <select name="category_id">
+                  <option value="">{{ t("field.none") }}</option>
+                  {% for cat in categories %}<option value="{{ cat.id }}" {% if cat.id == e.category_id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+                </select>
+              </label>
+              <label class="wide">{{ t("field.note") }} <input name="note" value="{{ e.note or '' }}"></label>
+              <div class="actions wide">
+                <button>{{ t("action.save") }}</button>
+                <button formaction="/m/{{ month }}/e/{{ e.key }}/remove" class="danger">{{ t("entry.delete") if not e.default_id else t("entry.remove") }}</button>
+              </div>
+            </form>
+          </details>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endfor %}
+{% if not ns.any %}<p class="empty">{{ t("month.empty") }}</p>{% endif %}
+
+<details class="add">
+  <summary>+ {{ t("entry.add") }}</summary>
+  <form method="post" action="/m/{{ month }}/entries" class="grid">
+    <label>{{ t("field.name") }} <input name="name" required></label>
+    <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" required></label>
+    <label>{{ t("field.kind") }}
+      <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if k == "expense" %}selected{% endif %}>{{ t("kind1." ~ k) }}</option>{% endfor %}</select>
+    </label>
+    <label>{{ t("field.category") }}
+      <select name="category_id">
+        <option value="">{{ t("field.none") }}</option>
+        {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="actions wide"><button>{{ t("action.add") }}</button></div>
+  </form>
+</details>
+{% endblock %}

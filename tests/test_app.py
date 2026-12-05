@@ -1,0 +1,109 @@
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from tickbook.app import Settings, create_app
+
+ALICE = {"Remote-User": "alice"}
+
+
+@pytest.fixture
+def client(tmp_path):
+    app = create_app(Settings(db_path=str(tmp_path / "t.db")))
+    return TestClient(app, follow_redirects=False)
+
+
+def post(client, url, data=None, headers=ALICE):
+    r = client.post(url, data=data or {}, headers=headers)
+    assert r.status_code == 303, r.text
+    return r
+
+
+def page(client, url, headers=ALICE):
+    r = client.get(url, headers={**headers, "Accept-Language": "en"})
+    assert r.status_code == 200, r.text
+    return r.text
+
+
+def add_default(client, **kw):
+    data = {"name": "Rent", "amount": "1170", "kind": "expense", "valid_from": "2026-01",
+            "valid_until": "", "interval_months": "1", "day": "", "category_id": ""} | kw
+    post(client, "/defaults", data)
+
+
+def test_requires_auth_header(client):
+    assert client.get("/m/2026-12").status_code == 401
+
+
+def test_healthz_needs_no_auth(client):
+    assert client.get("/healthz").text == "ok"
+
+
+def test_month_filled_from_defaults(client):
+    add_default(client)
+    add_default(client, name="Jiayi", amount="208", kind="income")
+    html = page(client, "/m/2026-12")
+    assert "Rent" in html and "Jiayi" in html
+    assert "1,170.00" in html
+
+
+def test_tick_and_balance(client):
+    add_default(client)
+    post(client, "/m/2026-12/start", {"start_balance": "2000"})
+    post(client, "/m/2026-12/e/d1/toggle")
+    html = page(client, "/m/2026-12")
+    assert 'aria-pressed="true"' in html
+    assert "830.00" in html  # 2000 - 1170
+
+
+def test_start_balance_carries_over(client):
+    add_default(client, name="Salary", amount="3000", kind="income")
+    add_default(client, name="Rent", amount="1000")
+    post(client, "/m/2026-11/start", {"start_balance": "500"})
+    html = page(client, "/m/2026-12")
+    # November ends at 500 + 3000 - 1000, which is December's start.
+    assert re.search(r"Start balance</span>\s*<span class=\"value\">2,500.00", html)
+
+
+def test_change_from_month_keeps_past(client):
+    add_default(client, name="Gas", amount="143")
+    post(client, "/defaults/1/change", {"from_month": "2026-11", "name": "Gas", "amount": "188",
+                                        "kind": "expense", "category_id": "",
+                                        "interval_months": "1", "day": ""})
+    assert "143.00" in page(client, "/m/2026-10")
+    assert "188.00" in page(client, "/m/2026-11")
+
+
+def test_extra_entry_and_remove(client):
+    post(client, "/m/2026-11/entries", {"name": "Gas back-payment", "amount": "169,31", "kind": "expense"})
+    assert "169.31" in page(client, "/m/2026-11")
+    assert "Gas back-payment" not in page(client, "/m/2026-12")
+    post(client, "/m/2026-11/e/e1/remove")
+    assert "Gas back-payment" not in page(client, "/m/2026-11")
+
+
+def test_users_are_isolated(client):
+    add_default(client)
+    bob = {"Remote-User": "bob"}
+    assert "Rent" not in page(client, "/m/2026-12", headers=bob)
+    assert client.post("/m/2026-12/e/d1/toggle", headers=bob).status_code == 404
+    assert client.post("/defaults/1/delete", headers=bob).status_code == 303
+    assert "Rent" in page(client, "/defaults")
+
+
+def test_cross_site_post_refused(client):
+    r = client.post("/defaults/1/delete", headers={**ALICE, "Sec-Fetch-Site": "cross-site"})
+    assert r.status_code == 403
+
+
+def test_invalid_amount_reports_error(client):
+    r = post(client, "/m/2026-12/entries", {"name": "X", "amount": "abc"})
+    assert r.headers["location"].endswith("error=amount")
+
+
+def test_locale_setting(client):
+    post(client, "/settings/locale", {"locale": "de"})
+    assert "Einnahmen" in page(client, "/m/2026-12") or "Monat" in page(client, "/m/2026-12")
+    post(client, "/settings/locale", {"locale": "zh"})
+    assert "2026年12月" in page(client, "/m/2026-12")
