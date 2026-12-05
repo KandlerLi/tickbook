@@ -10,6 +10,16 @@ MONTH_NAMES = {
            "September", "Oktober", "November", "Dezember"],
     "zh": [f"{i}月" for i in range(1, 13)],
 }
+# German abbreviations as recommended by Duden.
+MONTH_ABBR = {
+    "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "de": ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.",
+           "Nov.", "Dez."],
+    "zh": [f"{i}月" for i in range(1, 13)],
+}
+# long/short follow the locale; iso is ISO 8601, dot is DIN 5008's numeric form.
+MONTH_FORMATS = ("long", "short", "iso", "dot", "slash")
+DEFAULT_MONTH_FORMAT = "long"
 
 
 @cache
@@ -32,7 +42,16 @@ def negotiate(user_locale: str | None, accept_language: str | None, fallback: st
     return fallback if fallback in LOCALES else "en"
 
 
-def month_label(locale: str, month: str) -> str:
+def month_label(locale: str, month: str, fmt: str = DEFAULT_MONTH_FORMAT) -> str:
     year, mon = month.split("-")
-    name = MONTH_NAMES[locale][int(mon) - 1]
-    return f"{year}年{name}" if locale == "zh" else f"{name} {year}"
+    i = int(mon) - 1
+    if fmt == "iso":
+        return f"{year}-{mon}"
+    if fmt == "dot":
+        return f"{mon}.{year}"
+    if fmt == "slash":
+        return f"{mon}/{year}"
+    if locale == "zh":
+        return f"{year}年{MONTH_NAMES['zh'][i]}"
+    names = MONTH_ABBR if fmt == "short" else MONTH_NAMES
+    return f"{names[locale][i]} {year}"

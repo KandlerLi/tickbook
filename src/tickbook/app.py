@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import db, store
 from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
-from .i18n import LOCALES, month_label, negotiate, translate
+from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, month_label, negotiate, translate
 
 INTERVALS = (1, 3, 6, 12)
 
@@ -45,6 +45,11 @@ class Ctx:
     @property
     def uid(self) -> int:
         return self.user["id"]
+
+    @property
+    def month_format(self) -> str:
+        fmt = self.user["month_format"]
+        return fmt if fmt in MONTH_FORMATS else DEFAULT_MONTH_FORMAT
 
     def t(self, key: str, **kw) -> str:
         return translate(self.locale, key, **kw)
@@ -98,7 +103,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "t": c.t,
                 "fmt": lambda cents: format_amount(cents, c.locale),
                 "fmt_input": lambda cents: "" if cents is None else f"{cents / 100:.2f}",
-                "month_label": lambda m: month_label(c.locale, m),
+                "month_label": lambda m: month_label(c.locale, m, c.month_format),
+                "month_format": c.month_format,
+                "month_formats": MONTH_FORMATS,
+                "label_as": lambda m, f: month_label(c.locale, m, f),
                 "user": c.user,
                 "locale": c.locale,
                 "locales": LOCALES,
@@ -280,8 +288,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return fields
 
     @app.get("/defaults", response_class=HTMLResponse)
-    def defaults_view(request: Request, c: C, month: str = ""):
+    def defaults_view(request: Request, c: C, month: str = "", expired: str = ""):
         items = store.defaults(c.conn, c.uid)
+        this_month = current_month()
+        expired_count = sum(1 for d in items if d.valid_until and d.valid_until < this_month)
+        if not expired and not is_month(month):
+            items = [d for d in items if not (d.valid_until and d.valid_until < this_month)]
         if is_month(month):
             items = [d for d in items if d.occurs_in(month)]
         kind_order = {k: i for i, k in enumerate(KINDS)}
@@ -290,6 +302,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request, c, "defaults.html",
             items=items,
             filter_month=month if is_month(month) else "",
+            show_expired=bool(expired),
+            expired_count=expired_count,
             category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
         )
 
@@ -356,6 +370,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/settings/locale")
     def set_locale(c: C, locale: Annotated[str, Form()] = ""):
         store.set_locale(c.conn, c.uid, locale if locale in LOCALES else None)
+        return back("/settings")
+
+    @app.post("/settings/month-format")
+    def set_month_format(c: C, month_format: Annotated[str, Form()] = ""):
+        store.set_month_format(c.conn, c.uid, month_format if month_format in MONTH_FORMATS else None)
         return back("/settings")
 
     @app.post("/settings/categories")

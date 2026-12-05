@@ -14,6 +14,10 @@ def set_locale(conn, user_id: int, locale: str) -> None:
     conn.execute("UPDATE users SET locale = ? WHERE id = ?", (locale, user_id))
 
 
+def set_month_format(conn, user_id: int, fmt: str | None) -> None:
+    conn.execute("UPDATE users SET month_format = ? WHERE id = ?", (fmt, user_id))
+
+
 # Categories
 
 def categories(conn, user_id: int) -> list[sqlite3.Row]:

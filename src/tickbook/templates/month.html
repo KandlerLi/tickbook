@@ -10,7 +10,7 @@
 </div>
 
 <section class="summary">
-  <div class="stat">
+  <div class="stat hero">
     <span class="label">{{ t("summary.now") }}</span>
     <span class="value big {% if summary.balance_now < 0 %}neg{% endif %}">{{ fmt(summary.balance_now) }} €</span>
   </div>
@@ -55,7 +55,7 @@
           </form>
         {% else %}
           <form method="post" action="/m/{{ month }}/e/{{ e.key }}/toggle" class="tick">
-            <button class="check" aria-pressed="{{ 'true' if e.booked else 'false' }}" aria-label="{{ t('entry.untick') if e.booked else t('entry.tick') }}: {{ e.name }}">{{ "✓" if e.booked else "" }}</button>
+            <button class="check" aria-pressed="{{ 'true' if e.booked else 'false' }}" aria-label="{{ t('entry.untick') if e.booked else t('entry.tick') }}: {{ e.name }}">{% if e.booked %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endif %}</button>
           </form>
           <details class="detail">
             <summary>

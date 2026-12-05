@@ -107,3 +107,21 @@ def test_locale_setting(client):
     assert "Einnahmen" in page(client, "/m/2026-12") or "Monat" in page(client, "/m/2026-12")
     post(client, "/settings/locale", {"locale": "zh"})
     assert "2026年12月" in page(client, "/m/2026-12")
+
+
+def test_expired_defaults_hidden_by_default(client):
+    add_default(client, name="Old gym", valid_from="2020-01", valid_until="2020-06")
+    add_default(client, name="Rent")
+    html = page(client, "/defaults")
+    assert "Rent" in html and "Old gym" not in html
+    assert "Old gym" in page(client, "/defaults?expired=1")
+    assert "Old gym" in page(client, "/defaults?month=2020-03")
+
+
+@pytest.mark.parametrize("fmt,label", [
+    ("long", "December 2026"), ("short", "Dec 2026"), ("iso", "2026-12"),
+    ("dot", "12.2026"), ("slash", "12/2026"),
+])
+def test_month_format(client, fmt, label):
+    post(client, "/settings/month-format", {"month_format": fmt})
+    assert f"<h1>{label}</h1>" in page(client, "/m/2026-12")

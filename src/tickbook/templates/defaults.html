@@ -26,11 +26,20 @@
 <h1>{{ t("defaults.title") }}</h1>
 <p class="intro">{{ t("defaults.intro") }}</p>
 
-<form method="get" action="/defaults" class="inline filter">
-  <label>{{ t("defaults.filter") }} <input type="month" name="month" value="{{ filter_month }}"></label>
-  <button>OK</button>
-  {% if filter_month %}<a href="/defaults">{{ t("defaults.all") }}</a>{% endif %}
-</form>
+<div class="toolbar">
+  <form method="get" action="/defaults" class="inline">
+    <label>{{ t("defaults.filter") }} <input type="month" name="month" value="{{ filter_month }}"></label>
+    <button class="secondary">OK</button>
+    {% if filter_month %}<a href="/defaults">{{ t("defaults.all") }}</a>{% endif %}
+  </form>
+  {% if not filter_month and expired_count %}
+    {% if show_expired %}
+      <a class="pill" aria-pressed="true" href="/defaults">{{ t("defaults.hide_expired") }}</a>
+    {% else %}
+      <a class="pill" aria-pressed="false" href="/defaults?expired=1">{{ t("defaults.show_expired", n=expired_count) }}</a>
+    {% endif %}
+  {% endif %}
+</div>
 
 {% if not items %}<p class="empty">{{ t("defaults.none") }}</p>{% endif %}
 <ul class="entries defaults">
@@ -38,8 +47,8 @@
   <li class="entry">
     <details class="detail">
       <summary>
-        <span class="name">{{ d.name }}</span>
-        <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ d.valid_from }} – {{ d.valid_until or t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("field.interval") }} {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
+        <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
+        <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("field.interval") }} {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
         <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
       </summary>
       <div class="panels">

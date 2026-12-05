@@ -5,7 +5,7 @@
 <h1>{{ t("settings.title") }}</h1>
 <p class="hint">{{ t("settings.signed_in", user=user.username) }}</p>
 
-<section>
+<section class="card">
   <h2>{{ t("field.locale") }}</h2>
   <form method="post" action="/settings/locale" class="inline">
     <select name="locale" aria-label="{{ t('field.locale') }}">
@@ -15,7 +15,22 @@
   </form>
 </section>
 
-<section>
+<section class="card">
+  <h2>{{ t("settings.month_format") }}</h2>
+  <form method="post" action="/settings/month-format">
+    <div class="radio-list">
+      {% for f in month_formats %}
+      <label>
+        <input type="radio" name="month_format" value="{{ f }}" {% if f == month_format %}checked{% endif %}>
+        <span>{{ label_as(this_month, f) }}<small>{{ t("month_format." ~ f) }}</small></span>
+      </label>
+      {% endfor %}
+    </div>
+    <button>{{ t("action.save") }}</button>
+  </form>
+</section>
+
+<section class="card">
   <h2>{{ t("settings.categories") }}</h2>
   <ul class="plain">
     {% for cat in categories %}
