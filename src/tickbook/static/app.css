@@ -296,3 +296,22 @@ input[type="color"] { padding: .15rem; width: 3rem; height: 2.4rem; cursor: poin
 @media (min-width: 761px) { .toast { left: calc(50% + var(--sidebar) / 2); } }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset legend { padding: 0; margin-bottom: .2rem; }
+
+/* Floating add button: extended with label on wide screens, round above the tab bar on phones. */
+.fab {
+  position: fixed; right: 2rem; bottom: 2rem; z-index: 5;
+  display: inline-flex; align-items: center; gap: .5rem;
+  padding: .8rem 1.2rem .8rem 1rem; min-height: 0; border: 0; border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--on-accent);
+  font-weight: 650; box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent), 0 2px 6px rgb(0 0 0 / .2);
+  transition: transform .12s, box-shadow .12s;
+}
+.fab:hover { transform: translateY(-2px); }
+.fab:active { transform: translateY(0); }
+.fab svg { width: 1.4rem; height: 1.4rem; stroke-width: 2.6; }
+main { padding-bottom: 6rem; }
+@media (max-width: 760px) {
+  .fab { right: 1rem; bottom: calc(4.6rem + env(safe-area-inset-bottom)); width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; }
+  .fab span { display: none; }
+  main { padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
+}

@@ -100,7 +100,7 @@
 {% endfor %}
 {% if not ns.any %}<p class="empty">{{ t("month.empty") }}</p>{% endif %}
 
-<button type="button" class="add" data-open="dlg-add">+ {{ t("entry.add") }}</button>
+<button type="button" class="fab" data-open="dlg-add" aria-label="{{ t('entry.add') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ t("entry.add") }}</span></button>
 {% call dialog("dlg-add", t("entry.add")) %}
   <form method="post" action="/m/{{ month }}/entries" class="grid">
     <label>{{ t("field.name") }} <input name="name" required autofocus></label>
