@@ -60,7 +60,7 @@ svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-
 .nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
 .who { margin: auto 0 0; padding: 0 .7rem; font-size: .8rem; color: var(--muted); overflow-wrap: anywhere; }
 
-main { width: 100%; max-width: 820px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+main { width: 100%; min-width: 0; max-width: 820px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
 
 @media (max-width: 760px) {
   .shell { grid-template-columns: 1fr; }
@@ -324,3 +324,35 @@ main { padding-bottom: 6rem; }
   .fab span { display: none; }
   main { padding-bottom: calc(10rem + env(safe-area-inset-bottom)); }
 }
+
+/* List / diagram switch in the month header. */
+.segmented { margin-left: auto; display: inline-flex; padding: .2rem; border-radius: 999px; background: var(--surface-2); }
+.segmented a { padding: .35rem .9rem; border-radius: 999px; text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.segmented a[aria-current] { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
+.month-head .today + .segmented { margin-left: .5rem; }
+.month-head .today { margin-left: auto; }
+
+/* Sankey: colours come from the node classes, so the theme and category colours apply. */
+.sankey-toolbar { margin-top: 1rem; }
+.sankey-wrap { overflow-x: auto; margin: 0 -.5rem; padding: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.sankey { display: block; width: 100%; min-width: 720px; height: auto; font-size: 14px; stroke: none; }
+main.wide { max-width: 1180px; }
+.sankey .node { --n: var(--muted); }
+.sankey .n-income { --n: var(--income); }
+.sankey .n-total { --n: var(--accent); }
+.sankey .n-free { --n: var(--accent-2); }
+.sankey .n-deficit { --n: var(--danger); }
+.sankey .n-saving { --n: var(--saving); }
+.sankey .n-cat { --n: var(--cat); }
+.sankey .node rect { fill: var(--n); }
+.sankey .link { fill: var(--muted); opacity: .28; transition: opacity .12s; }
+.sankey .link.n-income { fill: var(--income); }
+.sankey .link.n-deficit { fill: var(--danger); }
+.sankey .link.n-saving { fill: var(--saving); }
+.sankey .link.n-free { fill: var(--accent-2); }
+.sankey .link.n-cat { fill: var(--cat); }
+.sankey .link:hover { opacity: .55; }
+.sankey text { fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+.sankey .lbl { font-weight: 600; }
+.sankey .amt { fill: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .segmented { margin-left: 0; } }

@@ -3,12 +3,7 @@
 {% block title %}{{ month_label(month) }} · tickbook{% endblock %}
 {% from "_dialog.html" import dialog with context %}
 {% block content %}
-<div class="month-head">
-  <a class="icon-btn" href="/m/{{ prev }}" aria-label="{{ t('month.prev') }}">‹</a>
-  <h1>{{ month_label(month) }}</h1>
-  <a class="icon-btn" href="/m/{{ next }}" aria-label="{{ t('month.next') }}">›</a>
-  {% if month != this_month %}<a class="today" href="/m/{{ this_month }}">{{ t("month.today") }}</a>{% endif %}
-</div>
+{% with base="/m", suffix="", view="list" %}{% include "_month_head.html" %}{% endwith %}
 
 <section class="summary">
   <div class="stat hero">

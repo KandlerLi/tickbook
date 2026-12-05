@@ -157,3 +157,11 @@ def test_category_custom_color(client):
     post(client, "/settings/categories", {"name": "Wohnen"})
     post(client, "/settings/categories/1", {"name": "Wohnen", "color": "custom", "custom": "#abcdef"})
     assert ".c-1 { --cat: #abcdef; }" in page(client, "/user.css")
+
+
+def test_sankey_page(client):
+    add_default(client, name="Salary", amount="3000", kind="income")
+    add_default(client)
+    html = page(client, "/m/2026-12/sankey")
+    assert "<svg" in html and "Salary" in html and "Free" in html
+    assert "Nothing to show" in page(client, "/m/2026-12/sankey?source=actual")

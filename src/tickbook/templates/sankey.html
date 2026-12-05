@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% set nav = "month" %}
+{% block title %}{{ t("month.sankey") }} · {{ month_label(month) }} · tickbook{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{% with base="/m", suffix="/sankey" ~ ("?source=actual" if actual else ""), view="sankey" %}{% include "_month_head.html" %}{% endwith %}
+
+<div class="toolbar sankey-toolbar">
+  <a class="pill" aria-pressed="{{ 'false' if actual else 'true' }}" href="/m/{{ month }}/sankey">{{ t("sankey.planned") }}</a>
+  <a class="pill" aria-pressed="{{ 'true' if actual else 'false' }}" href="/m/{{ month }}/sankey?source=actual">{{ t("sankey.actual") }}</a>
+  <span class="hint">{{ t("sankey.actual_help") if actual else t("sankey.planned_help") }}</span>
+</div>
+
+{% if not diagram %}
+  <p class="empty">{{ t("sankey.empty") }}</p>
+{% else %}
+<div class="sankey-wrap">
+  <svg class="sankey" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" role="img" aria-label="{{ t('month.sankey') }} {{ month_label(month) }}">
+    <g class="links">
+      {% for l in diagram.links %}
+      <path d="{{ l.path }}" class="link {{ l.css }}"><title>{{ l.title }}: {{ fmt(l.value) }} €</title></path>
+      {% endfor %}
+    </g>
+    <g class="nodes">
+      {% for n in diagram.nodes %}
+      <g class="node {{ n.css }}">
+        <rect x="{{ n.x }}" y="{{ n.y | round(1) }}" width="14" height="{{ n.h | round(1) }}" rx="3"><title>{{ n.label }}: {{ fmt(n.value) }} €</title></rect>
+        {% set cy = n.y + n.h / 2 %}
+        {% if n.column == 0 %}
+          <text x="{{ n.x - 8 }}" y="{{ cy | round(1) }}" text-anchor="end"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x - 8 }}" dy="1.15em">{{ fmt(n.value) }} €</tspan></text>
+        {% elif n.column == 1 %}
+          <text x="{{ n.x + 7 }}" y="{{ (n.y - 26) | round(1) }}" text-anchor="middle"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x + 7 }}" dy="1.15em">{{ fmt(n.value) }} €</tspan></text>
+        {% else %}
+          <text x="{{ n.x + 22 }}" y="{{ cy | round(1) }}" dominant-baseline="middle"><tspan class="lbl">{{ n.label }}</tspan> <tspan class="amt">{{ fmt(n.value) }} €</tspan></text>
+        {% endif %}
+      </g>
+      {% endfor %}
+    </g>
+  </svg>
+</div>
+{% endif %}
+{% endblock %}

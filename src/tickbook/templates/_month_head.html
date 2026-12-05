@@ -1,0 +1,10 @@
+<div class="month-head">
+  <a class="icon-btn" href="{{ base }}/{{ prev }}{{ suffix }}" aria-label="{{ t('month.prev') }}">‹</a>
+  <h1>{{ month_label(month) }}</h1>
+  <a class="icon-btn" href="{{ base }}/{{ next }}{{ suffix }}" aria-label="{{ t('month.next') }}">›</a>
+  {% if month != this_month %}<a class="today" href="{{ base }}/{{ this_month }}{{ suffix }}">{{ t("month.today") }}</a>{% endif %}
+  <nav class="segmented" aria-label="{{ t('month.view') }}">
+    <a href="/m/{{ month }}" {% if view == "list" %}aria-current="page"{% endif %}>{{ t("month.list") }}</a>
+    <a href="/m/{{ month }}/sankey" {% if view == "sankey" %}aria-current="page"{% endif %}>{{ t("month.sankey") }}</a>
+  </nav>
+</div>

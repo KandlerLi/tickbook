@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse,
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import db, store, theme
+from . import db, sankey, store, theme
 from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, month_label, negotiate, translate
 
@@ -166,6 +166,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             start_set=start_set,
             category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
             today=date.today().isoformat(),
+        )
+
+    @app.get("/m/{month}/sankey", response_class=HTMLResponse)
+    def sankey_view(request: Request, month: str, c: C, source: str = "planned"):
+        check_month(month)
+        actual = source == "actual"
+        cats = store.categories(c.conn, c.uid)
+        diagram = sankey.build(
+            store.month_entries(c.conn, c.uid, month),
+            {r["id"]: r["name"] for r in cats},
+            {k: c.t(f"sankey.{k}") for k in ("total", "free", "deficit", "uncategorized", "saving")},
+            actual,
+        )
+        return render(
+            request, c, "sankey.html",
+            month=month, prev=add_months(month, -1), next=add_months(month, 1),
+            diagram=diagram, actual=actual,
         )
 
     @app.post("/m/{month}/start")

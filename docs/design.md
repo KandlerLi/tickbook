@@ -150,8 +150,10 @@ SQL migration files applied in order on startup.
 - Python 3.13, FastAPI, Jinja2 templates, standard-library `sqlite3`.
 - Plain HTML forms with POST-redirect-GET, so everything works without
   JavaScript; HTMX's `hx-boost` turns them into in-place updates.
-- Plotly.js renders the Sankey and the net-worth chart in the browser.
-- HTMX and Plotly.js are vendored and served by the app: no CDN, a strict
+- The Sankey is laid out on the server (`sankey.py`, a stacked layout per
+  column, enough because the flows form a tree) and rendered as inline SVG,
+  coloured by CSS classes so theme and category colours apply.
+- HTMX is vendored and served by the app: no CDN, a strict
   Content-Security-Policy and no outbound traffic.
 - i18n with one JSON catalog per language (`de`, `en`, `zh`), missing keys
   falling back to English; language from the user's setting, then

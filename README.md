@@ -14,11 +14,13 @@ be right now and at the end of the month.
   actual amount when it differs.
 - **Balance**: a start balance carried over from the previous month (or set
   by hand), the expected balance now, at month end, and what's left over.
+- **Diagram**: a Sankey per month (income → total → categories → entries,
+  plus what's left or missing), from planned or actual amounts.
 - German, English and Chinese UI; works on a phone.
 - One container, one SQLite file, no outbound network access.
 
-Planned: a Sankey diagram per month, and accounts with balances over time
-(net worth). Design: [docs/design.md](docs/design.md).
+Planned: accounts with balances over time (net worth). Design:
+[docs/design.md](docs/design.md).
 
 ## Running it
 
