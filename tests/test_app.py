@@ -297,3 +297,8 @@ def test_group_sums_in_month_and_defaults(client):
     post(client, "/m/2026-12/e/d1/remove")
     assert "−150.00 €</span></h2>" in page(client, "/m/2026-12")
     assert "−1,313.00 €</span></h2>" in page(client, "/defaults")
+
+
+def test_settings_show_the_version(client):
+    from importlib.metadata import version
+    assert f"tickbook {version('tickbook')}" in page(client, "/settings")

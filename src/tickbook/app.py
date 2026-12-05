@@ -2,7 +2,7 @@ import os
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from importlib import resources
+from importlib import metadata, resources
 from typing import Annotated
 from urllib.parse import urlencode
 
@@ -75,6 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=str(resources.files("tickbook") / "static")), name="static")
     templates = Jinja2Templates(directory=str(resources.files("tickbook") / "templates"))
+    templates.env.globals["version"] = metadata.version("tickbook")
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
