@@ -54,6 +54,7 @@ def user_css(accent: str | None, categories) -> str:
         "}",
     ]
     lines += [f".sw-{name} {{ --sw: light-dark({v[0]}, {v[1]}); }}" for name, v in ACCENTS.items()]
+    lines += [f".swp-{i} {{ --sw: {color}; }}" for i, color in enumerate(CATEGORY_PALETTE)]
     lines += [f".c-{c['id']} {{ --cat: {category_color(c['id'], c['color'])}; }}" for c in categories]
     return "\n".join(lines) + "\n"
 

@@ -116,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "intervals": INTERVALS,
                 "categories": cats,
                 "category_color": theme.category_color,
+                "palette": theme.CATEGORY_PALETTE,
                 "theme": c.user["theme"] if c.user["theme"] in theme.THEMES else "system",
                 "themes": theme.THEMES,
                 "accent": c.user["accent"] or theme.DEFAULT_ACCENT,
@@ -408,9 +409,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/settings/categories/{category_id}")
     def edit_category(category_id: int, c: C, name: Annotated[str, Form()] = "",
-                      color: Annotated[str, Form()] = ""):
+                      color: Annotated[str, Form()] = "", custom: Annotated[str, Form()] = ""):
         if not name.strip():
             return back("/settings", "name")
+        if color == "custom":
+            color = custom
         try:
             store.update_category(c.conn, c.uid, category_id, name.strip(), color if theme.is_hex(color) else None)
         except sqlite3.IntegrityError:

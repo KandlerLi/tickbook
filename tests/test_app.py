@@ -151,3 +151,9 @@ def test_appearance(client):
     post(client, "/settings/appearance", {"theme": "system", "accent": "custom", "custom": "#ff0000"})
     assert "data-theme" not in page(client, "/settings")
     assert "--accent: light-dark(#ff0000, #ff0000)" in page(client, "/user.css")
+
+
+def test_category_custom_color(client):
+    post(client, "/settings/categories", {"name": "Wohnen"})
+    post(client, "/settings/categories/1", {"name": "Wohnen", "color": "custom", "custom": "#abcdef"})
+    assert ".c-1 { --cat: #abcdef; }" in page(client, "/user.css")

@@ -294,3 +294,5 @@ input[type="color"] { padding: .15rem; width: 3rem; height: 2.4rem; cursor: poin
 }
 @media (max-width: 760px) { .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
 @media (min-width: 761px) { .toast { left: calc(50% + var(--sidebar) / 2); } }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset legend { padding: 0; margin-bottom: .2rem; }
