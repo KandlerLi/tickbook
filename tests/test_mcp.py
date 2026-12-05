@@ -25,7 +25,7 @@ def create_token(client, perms=None, headers=ALICE, name="Claude", expiry="30", 
     r = client.post("/settings/tokens", headers=headers,
                     data={"name": name, "expiry": expiry, "expiry_custom": custom, **(perms or {})})
     assert r.status_code == 200
-    return re.search(r'id="new-secret" readonly value="(tbk_[^"]+)"', r.text).group(1)
+    return re.search(r'id="new-secret"[^>]*value="(tbk_[^"]+)"', r.text).group(1)
 
 
 def token_id(client, headers=ALICE):
@@ -95,7 +95,7 @@ def test_editing_permissions_keeps_the_secret(client):
 def test_regenerate_replaces_the_secret_and_keeps_the_rest(client):
     old = create_token(client, {"perm_month": "book"})
     r = client.post(f"/settings/tokens/{token_id(client)}/regenerate", headers=ALICE, data={"expiry": "7"})
-    new = re.search(r'id="new-secret" readonly value="(tbk_[^"]+)"', r.text).group(1)
+    new = re.search(r'id="new-secret"[^>]*value="(tbk_[^"]+)"', r.text).group(1)
     assert new != old
     assert rpc(client, old, "tools/list").status_code == 401
     assert "tick_entry" in tools(client, new)
@@ -229,3 +229,10 @@ def test_token_section_is_in_the_page_body(client):
     page = client.get("/settings", headers=ALICE).text
     assert re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip() == "Settings · tickbook"
     assert page.index('id="tokens"') > page.index("<body")
+
+
+def test_new_token_is_shown_inside_the_token_section(client):
+    r = client.post("/settings/tokens", headers=ALICE, data={"name": "x", "expiry": "7"})
+    section = r.text[r.text.index('id="tokens"'):]
+    assert 'id="new-token"' in section
+    assert 'action="/settings/tokens#new-token"' in r.text

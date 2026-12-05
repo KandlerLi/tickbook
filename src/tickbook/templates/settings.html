@@ -30,21 +30,6 @@
 <h1>{{ t("settings.title") }}</h1>
 <p class="hint">{{ t("settings.signed_in", user=user.username) }} · tickbook {{ version }}</p>
 
-{% if new_secret %}
-<section class="card new-secret" role="status">
-  <h2>{{ t("tokens.created", name=new_secret_name) }}</h2>
-  <p>{{ t("tokens.copy_now") }}</p>
-  <div class="copy-row">
-    <input id="new-secret" readonly value="{{ new_secret }}" aria-label="{{ t('tokens.secret') }}">
-    <button type="button" data-copy="new-secret" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
-  </div>
-  <p class="hint">{{ t("tokens.claude_code") }}</p>
-  <div class="copy-row">
-    <input id="new-secret-cmd" readonly value='claude mcp add --transport http tickbook {{ mcp_url }} --header "Authorization: Bearer {{ new_secret }}"' aria-label="{{ t('tokens.claude_code') }}">
-    <button type="button" data-copy="new-secret-cmd" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
-  </div>
-</section>
-{% endif %}
 
 <section class="card">
   <h2>{{ t("field.locale") }}</h2>
@@ -128,6 +113,21 @@
   <h2>{{ t("tokens.title") }}</h2>
   <p class="hint">{{ t("tokens.intro") }}</p>
   <p class="hint">{{ t("tokens.endpoint") }} <code>{{ mcp_url }}</code></p>
+{% if new_secret %}
+<div class="new-secret" id="new-token" role="status">
+  <h3>{{ t("tokens.created", name=new_secret_name) }}</h3>
+  <p>{{ t("tokens.copy_now") }}</p>
+  <div class="copy-row">
+    <input id="new-secret" readonly autofocus value="{{ new_secret }}" aria-label="{{ t('tokens.secret') }}">
+    <button type="button" data-copy="new-secret" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
+  </div>
+  <p class="hint">{{ t("tokens.claude_code") }}</p>
+  <div class="copy-row">
+    <input id="new-secret-cmd" readonly value='claude mcp add --transport http tickbook {{ mcp_url }} --header "Authorization: Bearer {{ new_secret }}"' aria-label="{{ t('tokens.claude_code') }}">
+    <button type="button" data-copy="new-secret-cmd" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
+  </div>
+</div>
+{% endif %}
   {% if api_tokens %}
   <ul class="entries tokens">
     {% for tok in api_tokens %}
@@ -155,7 +155,7 @@
             </div>
           </form>
 
-          <form method="post" action="/settings/tokens/{{ tok.id }}/regenerate" class="grid panel panel-2">
+          <form method="post" action="/settings/tokens/{{ tok.id }}/regenerate#new-token" class="grid panel panel-2">
             <p class="hint wide">{{ t("tokens.regenerate_help") }}</p>
             {{ expiry_fields() }}
             <div class="actions wide">
@@ -181,7 +181,7 @@
   {% endif %}
   <button type="button" data-open="dlg-token-new">{{ t("tokens.new") }}</button>
   {% call dialog("dlg-token-new", t("tokens.new")) %}
-    <form method="post" action="/settings/tokens" class="grid">
+    <form method="post" action="/settings/tokens#new-token" class="grid">
       <label class="wide">{{ t("field.name") }} <input name="name" placeholder="Claude Code" required autofocus></label>
       {{ permission_fields(read_only) }}
       {{ expiry_fields() }}
