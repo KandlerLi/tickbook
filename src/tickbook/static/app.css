@@ -310,6 +310,15 @@ fieldset legend { padding: 0; margin-bottom: .2rem; }
 .fab:active { transform: translateY(0); }
 .fab svg { width: 1.4rem; height: 1.4rem; stroke-width: 2.6; }
 main { padding-bottom: 6rem; }
+/* Medium widths: no room beside the content for the label, so round and small. */
+@media (min-width: 761px) and (max-width: 1599px) {
+  .fab { width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; }
+  .fab span { display: none; }
+}
+/* Wide screens: just right of the content column (main is 820px, centred beside the sidebar). */
+@media (min-width: 1600px) {
+  .fab { right: auto; left: calc(var(--sidebar) + (100vw - var(--sidebar) + 820px) / 2 - 1.5rem + 1rem); }
+}
 @media (max-width: 760px) {
   .fab { right: 1rem; bottom: calc(4.6rem + env(safe-area-inset-bottom)); width: 3.5rem; height: 3.5rem; padding: 0; justify-content: center; }
   .fab span { display: none; }
