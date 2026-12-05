@@ -74,6 +74,8 @@ has arrived or left:
   this month only. It's marked *one-off*.
 - 🔀 **Reorder** entries for this month by dragging, without touching your
   defaults.
+- ↩️ **Tapped the wrong one?** After ticking, unticking or removing an
+  entry, the message at the bottom offers **Undo** for a few seconds.
 
 Changes you make in a month stay in that month. Your defaults are never
 touched by them.

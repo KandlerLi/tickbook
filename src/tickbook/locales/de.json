@@ -54,6 +54,8 @@
  "defaults.intro": "Wiederkehrende geplante Einträge. Jeder Monat wird aus den Vorlagen befüllt, die in ihm gelten.",
  "defaults.new": "Neue Vorlage",
  "defaults.none": "Noch keine Vorlagen.",
+ "defaults.per_month": "pro Monat",
+ "defaults.per_month_help": "Ein durchschnittlicher Monat der jetzt gültigen Vorlagen: eine jährliche zählt ein Zwölftel, eine vierteljährliche ein Drittel.",
  "defaults.show_expired": "Abgelaufene anzeigen ({n})",
  "defaults.tab_correct": "Korrigieren",
  "defaults.tab_end": "Beenden",
@@ -189,5 +191,9 @@
  "tokens.tab_edit": "Bearbeiten",
  "tokens.tab_regenerate": "Neu erzeugen",
  "tokens.tab_revoke": "Widerrufen",
- "tokens.title": "API-Tokens"
+ "tokens.title": "API-Tokens",
+ "undo.action": "Rückgängig",
+ "undo.removed": "{name} für diesen Monat entfernt",
+ "undo.ticked": "{name} abgehakt",
+ "undo.unticked": "{name} nicht mehr abgehakt"
 }

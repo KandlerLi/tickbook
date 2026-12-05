@@ -7,6 +7,19 @@ document.addEventListener("htmx:afterSettle", () => {
   box.querySelector("input")?.select();
 });
 
+// The undo offer after ticking or removing: drop its query from the address, so a reload
+// doesn't offer it again, and let it fade after a while.
+function settleUndo() {
+  const offer = document.querySelector(".undo-toast:not(.gone)");
+  if (!offer) return;
+  const url = new URL(location.href);
+  for (const name of ["undo", "key", "amount", "on"]) url.searchParams.delete(name);
+  history.replaceState(history.state, "", url);
+  setTimeout(() => offer.classList.add("gone"), 6000);
+}
+document.addEventListener("htmx:afterSettle", settleUndo);
+document.addEventListener("DOMContentLoaded", settleUndo);
+
 // Delegated on document so it survives hx-boost swapping the body.
 document.addEventListener("click", (event) => {
   const opener = event.target.closest("[data-open]");
