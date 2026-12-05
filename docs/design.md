@@ -200,7 +200,7 @@ Non-root user, read-only root filesystem, writes only to `/data` (and
 `/tmp`), listens on 8080, `/healthz` for probes. Image published to
 `ghcr.io/kandlerli/tickbook`.
 
-## API tokens and MCP (1.1: tokens and MCP; planned 1.2: OAuth)
+## API tokens and MCP (1.1: tokens and MCP; 1.2: OAuth)
 
 An MCP server lets an AI client (Claude Code, claude.ai, Claude Desktop,
 the phone app) read the book and, if allowed, book entries or change the
@@ -296,15 +296,32 @@ through OAuth rather than a pasted token. tickbook becomes a minimal OAuth
 - Dynamic client registration at `/oauth/register` (RFC 7591): stores the
   client's name and redirect URIs (https, or http on localhost). Open by
   design: registering grants nothing.
+  Clients that never get a grant are deleted after 30 days.
 - `/oauth/authorize` is an ordinary page **behind the proxy's login**: it
   shows the client's name, its redirect host, and the permission form
-  (preset to read-only); approving creates an `api_tokens` row with
-  `client_name` set. Authorization code with PKCE (S256) only.
-- `/oauth/token` exchanges the code for an access token (1 hour) and a
-  refresh token that rotates on every use; reusing an old refresh token
-  revokes the grant.
+  (preset to read-only). Authorization code with PKCE (S256) only; the
+  code is single use and valid for 10 minutes. An unknown client or an
+  unregistered redirect URI shows an error instead of redirecting. The
+  page's `form-action` allows the redirect URI's origin, and its form is
+  not boosted, so approving can redirect to the client.
+- `/oauth/token` exchanges the code for the grant, an `api_tokens` row
+  with `client_id` and `client_name` set, and returns an access token (1
+  hour) and a refresh token that rotates on every use; reusing an old
+  refresh token revokes the grant. The grant's `expires_at` moves to 90
+  days ahead on every refresh, so an abandoned grant ends by itself.
 - The grant appears in the token list and is edited or revoked like any
-  token; revoking cuts off its access and refresh tokens.
+  token, but not regenerated (the client couldn't receive the secret);
+  revoking cuts off its access and refresh tokens.
+- The issuer and endpoint URLs come from the request's `Host` and
+  `X-Forwarded-Proto`, like the MCP URL on the settings page.
+
+```text
+oauth_clients  id, name, redirect_uris (JSON), created_at
+oauth_codes    code_hash, client_id, user_id, redirect_uri, code_challenge,
+               permissions, expires_at
+api_tokens     + client_id, access_expires_at, refresh_hash,
+                 previous_refresh_hash
+```
 
 ### Deployment impact
 
@@ -335,4 +352,4 @@ proxies.
 5. Translations de/en/zh.
 6. k3s deployment, backup, then retire the old Sankey export job.
 7. API tokens and the MCP server (1.1, done).
-8. OAuth for claude.ai and the Claude apps (1.2).
+8. OAuth for claude.ai and the Claude apps (1.2, done).

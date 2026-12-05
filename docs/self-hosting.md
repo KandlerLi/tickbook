@@ -57,19 +57,28 @@ whatever the browser sent.
 
 ### The MCP endpoint
 
-AI clients reach tickbook's MCP server at `/mcp` with an API token, so
-that one path must bypass the proxy's login. That is safe because `/mcp`
-accepts only API tokens and ignores the username header entirely. Add a
-second router for it; Traefik prefers the longer rule:
+AI clients reach tickbook's MCP server at `/mcp` with an API token or an
+OAuth access token, and claude.ai and the Claude apps get theirs from
+tickbook's OAuth endpoints. Those paths must bypass the proxy's login:
+
+- `/mcp` accepts only tokens and ignores the username header entirely.
+- `/oauth/register` and `/oauth/token` hand out nothing without a code
+  that a signed-in user approved, and `/.well-known/oauth-*` is public
+  metadata.
+
+`/oauth/authorize`, the consent page, stays behind the proxy's login like
+the rest of the app. Add a second router; Traefik prefers the longer rule:
 
 ```yaml
-      - traefik.http.routers.tickbook-mcp.rule=Host(`tickbook.example.com`) && Path(`/mcp`)
+      - traefik.http.routers.tickbook-mcp.rule=Host(`tickbook.example.com`) && (Path(`/mcp`) || Path(`/oauth/register`) || Path(`/oauth/token`) || PathPrefix(`/.well-known/oauth-`))
       - traefik.http.routers.tickbook-mcp.entrypoints=websecure
       - traefik.http.routers.tickbook-mcp.tls=true
       - traefik.http.routers.tickbook-mcp.service=tickbook
 ```
 
-Leave this out if you don't use MCP: everything else keeps working.
+tickbook builds the addresses in its OAuth metadata from the request's
+`Host` and `X-Forwarded-Proto` headers, which Traefik sets. Leave this
+router out if you don't use MCP: everything else keeps working.
 
 ## 🔀 Other proxies
 
@@ -124,10 +133,13 @@ this must end on your login page (a redirect or 401), never on tickbook:
 curl -s -o /dev/null -w '%{http_code}\n' -H 'Remote-User: someone' https://tickbook.example.com/
 ```
 
-If you added the MCP router, `/mcp` answers 401 without a token:
+If you added the MCP router, `/mcp` answers 401 without a token, the OAuth
+metadata is public, and the consent page still asks for the proxy's login:
 
 ```sh
 curl -s -o /dev/null -w '%{http_code}\n' -X POST https://tickbook.example.com/mcp   # 401
+curl -s https://tickbook.example.com/.well-known/oauth-authorization-server   # JSON with https:// addresses
+curl -s -o /dev/null -w '%{http_code}\n' https://tickbook.example.com/oauth/authorize   # your proxy's redirect, e.g. 302
 ```
 
 Then sign in in the browser and open *Settings*: it says who you are signed

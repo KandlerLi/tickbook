@@ -6,15 +6,15 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from importlib import metadata, resources
 from typing import Annotated
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.routing import Route
 
-from . import db, mcp_server, networth, sankey, store, theme, tokens
+from . import db, mcp_server, networth, oauth, sankey, store, theme, tokens
 from .domain import (
     INTERVALS, KINDS, add_months, current_month, format_amount, format_percent, is_month, parse_amount,
     summarize,
@@ -60,11 +60,18 @@ class Ctx:
         return translate(self.locale, key, **kw)
 
 
+CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    "form-action {form_action}; frame-ancestors 'none'; base-uri 'none'"
+)
+# Machine endpoints: they authenticate by token or not at all, never by the proxy's cookie.
+NO_CROSS_SITE_CHECK = ("/mcp", "/oauth/register", "/oauth/token")
+NO_STORE = {"Cache-Control": "no-store"}
+AUTHORIZE_FIELDS = ("client_id", "redirect_uri", "response_type", "code_challenge", "code_challenge_method",
+                    "state", "resource", "scope")
+
 SECURITY_HEADERS = {
-    "Content-Security-Policy": (
-        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
-    ),
+    "Content-Security-Policy": CSP.format(form_action="'self'"),
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
 }
@@ -92,13 +99,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def guard(request: Request, call_next):
         # Authelia's cookie is SameSite=Lax already; this also refuses cross-site form posts.
-        # /mcp authenticates by bearer token, which browsers never send on their own.
-        if request.method not in ("GET", "HEAD") and request.url.path != "/mcp" and request.headers.get(
-            "sec-fetch-site"
-        ) in ("cross-site", "same-site"):
+        if request.method not in ("GET", "HEAD") and request.url.path not in NO_CROSS_SITE_CHECK and \
+                request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
             return PlainTextResponse("cross-site request refused", status_code=403)
         response = await call_next(request)
-        response.headers.update(SECURITY_HEADERS)
+        for name, value in SECURITY_HEADERS.items():
+            response.headers.setdefault(name, value)
         return response
 
     def ctx(request: Request) -> Ctx:
@@ -461,7 +467,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     def settings_page(request: Request, c: Ctx, **extra) -> HTMLResponse:
         rows = store.api_tokens(c.conn, c.uid)
-        scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
         response = render(
             request, c, "settings.html",
             api_tokens=[dict(r) | {"permissions": json.loads(r["permissions"])} for r in rows],
@@ -469,7 +474,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             read_only=tokens.READ_ONLY,
             expiry_days=tokens.EXPIRY_DAYS,
             default_expiry=tokens.DEFAULT_EXPIRY,
-            mcp_url=f"{scheme}://{request.url.netloc}/mcp",
+            mcp_url=f"{mcp_server.base_url(request.scope)}/mcp",
             today=date.today().isoformat(),
             **extra,
         )
@@ -523,6 +528,88 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def delete_token(token_id: int, c: C):
         store.delete_token(c.conn, c.uid, token_id)
         return back("/settings#tokens")
+
+    # OAuth for claude.ai and the Claude apps: only /oauth/authorize sits behind the proxy's login.
+
+    @app.get("/.well-known/oauth-protected-resource", include_in_schema=False)
+    @app.get("/.well-known/oauth-protected-resource/mcp", include_in_schema=False)
+    def resource_metadata(request: Request):
+        return JSONResponse(oauth.protected_resource(mcp_server.base_url(request.scope)))
+
+    @app.get("/.well-known/oauth-authorization-server", include_in_schema=False)
+    def server_metadata(request: Request):
+        return JSONResponse(oauth.authorization_server(mcp_server.base_url(request.scope)))
+
+    @app.post("/oauth/register")
+    async def oauth_register(request: Request):
+        try:
+            metadata_doc = await request.json()
+        except ValueError:
+            metadata_doc = None
+        try:
+            return JSONResponse(oauth.register_client(conn, metadata_doc), status_code=201, headers=NO_STORE)
+        except oauth.OAuthError as err:
+            return JSONResponse(err.body(), status_code=err.status)
+
+    @app.post("/oauth/token")
+    async def oauth_token(request: Request):
+        form = {k: str(v) for k, v in (await request.form()).items()}
+        try:
+            if form.get("grant_type") == "authorization_code":
+                result = oauth.exchange_code(conn, form)
+            elif form.get("grant_type") == "refresh_token":
+                result = oauth.refresh(conn, form)
+            else:
+                raise oauth.OAuthError("unsupported_grant_type")
+        except oauth.OAuthError as err:
+            return JSONResponse(err.body(), status_code=err.status, headers=NO_STORE)
+        return JSONResponse(result, headers=NO_STORE)
+
+    def authorize_request(request: Request, c: Ctx, params: dict):
+        """(client, None) for a valid request, or (None, the response that ends it)."""
+        base = mcp_server.base_url(request.scope)
+        try:
+            return oauth.check_request(conn, params, f"{base}/mcp"), None
+        except oauth.OAuthError as err:
+            if err.status == 302:
+                return None, RedirectResponse(oauth.redirect_url(
+                    params["redirect_uri"], base, params.get("state"), error=err.error,
+                    error_description=err.description), status_code=303)
+            response = render(request, c, "oauth.html", nav="settings", oauth_error=err.description)
+            response.status_code = 400
+            return None, response
+
+    @app.get("/oauth/authorize", response_class=HTMLResponse)
+    def oauth_authorize(request: Request, c: C):
+        params = {k: request.query_params.get(k, "") for k in AUTHORIZE_FIELDS}
+        client, response = authorize_request(request, c, params)
+        if response:
+            return response
+        response = render(
+            request, c, "oauth.html", nav="settings",
+            client_name=client["name"], redirect_host=urlsplit(params["redirect_uri"]).hostname,
+            params=params, token_areas=tokens.AREAS, read_only=tokens.READ_ONLY,
+        )
+        # Approving redirects to the client, which form-action would otherwise block.
+        response.headers["Content-Security-Policy"] = CSP.format(
+            form_action=f"'self' {oauth.origin(params['redirect_uri'])}")
+        return response
+
+    @app.post("/oauth/authorize")
+    async def oauth_approve(request: Request, c: C):
+        form = dict(await request.form())
+        params = {k: str(form.get(k, "")) for k in AUTHORIZE_FIELDS}
+        client, response = authorize_request(request, c, params)
+        if response:
+            return response
+        base = mcp_server.base_url(request.scope)
+        if form.get("decision") != "approve":
+            return RedirectResponse(oauth.redirect_url(params["redirect_uri"], base, params["state"],
+                                                       error="access_denied"), status_code=303)
+        code = oauth.create_code(conn, client["id"], c.uid, params["redirect_uri"], params["code_challenge"],
+                                 tokens.permissions_from(form))
+        return RedirectResponse(oauth.redirect_url(params["redirect_uri"], base, params["state"], code=code),
+                                status_code=303)
 
     @app.post("/settings/locale")
     def set_locale(c: C, locale: Annotated[str, Form()] = ""):

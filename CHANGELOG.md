@@ -8,6 +8,27 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+### Added
+
+- claude.ai, Claude Desktop and the Claude apps can connect as a custom
+  connector: tickbook is now an OAuth 2.1 authorization server for its MCP
+  endpoint (client registration, authorization code with PKCE, refresh
+  tokens that rotate on every use). Connecting shows a consent page behind
+  your proxy's login, where you choose the app's permissions.
+- A connected app appears in the API tokens list with its name, and is
+  edited or revoked like a token. It renews its access itself and stays
+  connected until you revoke it, or for 90 days after its last renewal.
+
+### Changed
+
+- The MCP endpoint's 401 now points at its OAuth metadata
+  (`resource_metadata`), which OAuth clients follow.
+- Self-hosting: the paths that bypass the proxy's login are now `/mcp`,
+  `/oauth/register`, `/oauth/token` and `/.well-known/oauth-*`
+  (see docs/self-hosting.md). `/oauth/authorize` stays behind it.
+
 ## [1.1.1] - 2026-12-05
 
 ### Fixed

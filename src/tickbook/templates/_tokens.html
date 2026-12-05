@@ -1,0 +1,24 @@
+{% macro permission_fields(current) %}
+  <fieldset class="wide permissions">
+    <legend>{{ t("tokens.permissions") }}</legend>
+    {% for area, levels in token_areas.items() %}
+    <label>{{ t("tokens.area." ~ area) }}
+      <select name="perm_{{ area }}">
+        {% for level in levels %}<option value="{{ level }}" {% if current.get(area, "none") == level %}selected{% endif %}>{{ t("tokens.level." ~ level) }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    <p class="hint">{{ t("tokens.permissions_help") }}</p>
+  </fieldset>
+{% endmacro %}
+{% macro expiry_fields() %}
+  <label>{{ t("tokens.expiry") }}
+    <select name="expiry">
+      {% for days in expiry_days %}<option value="{{ days }}" {% if days == default_expiry %}selected{% endif %}>{{ t("tokens.days", n=days) }}</option>{% endfor %}
+      <option value="custom">{{ t("tokens.custom_date") }}</option>
+      <option value="none">{{ t("tokens.no_expiry") }}</option>
+    </select>
+  </label>
+  <label class="expiry-custom">{{ t("tokens.custom_date") }} <input name="expiry_custom" type="date" min="{{ today }}"></label>
+  <p class="hint wide">{{ t("tokens.expiry_help") }}</p>
+{% endmacro %}

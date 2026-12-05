@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t("oauth.title") }} · tickbook{% endblock %}
+{% from "_tokens.html" import permission_fields with context %}
+{% block content %}
+<h1>{{ t("oauth.title") }}</h1>
+{% if oauth_error %}
+<section class="card">
+  <p class="error" role="alert">{{ t("oauth.invalid") }}</p>
+  <p class="hint">{{ oauth_error }}</p>
+</section>
+{% else %}
+<section class="card">
+  <p>{{ t("oauth.intro", client=client_name, user=user.username) }}</p>
+  <p class="hint">{{ t("oauth.redirect", host=redirect_host) }}</p>
+  <p class="hint">{{ t("oauth.warning") }}</p>
+  {# Not boosted: approving redirects to the client's site, which a boosted request can't follow. #}
+  <form method="post" action="/oauth/authorize" class="grid" hx-boost="false">
+    {% for name, value in params.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    {{ permission_fields(read_only) }}
+    <div class="actions wide">
+      <button name="decision" value="approve">{{ t("oauth.approve") }}</button>
+      <button name="decision" value="deny" class="secondary">{{ t("oauth.deny") }}</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

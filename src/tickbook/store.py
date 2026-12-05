@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import time
 from datetime import date
 
 from . import tokens
@@ -434,7 +435,8 @@ def regenerate_token(conn, user_id: int, token_id: int, expires_at: str | None) 
     """A new secret and expiry for the same name and permissions; the old secret stops working."""
     secret, digest, hint = tokens.new_secret()
     changed = conn.execute(
-        "UPDATE api_tokens SET secret_hash = ?, secret_hint = ?, expires_at = ? WHERE id = ? AND user_id = ?",
+        "UPDATE api_tokens SET secret_hash = ?, secret_hint = ?, expires_at = ? "
+        "WHERE id = ? AND user_id = ? AND client_id IS NULL",
         (digest, hint, expires_at, token_id, user_id),
     ).rowcount
     return secret if changed else None
@@ -444,16 +446,21 @@ def delete_token(conn, user_id: int, token_id: int) -> None:
     conn.execute("DELETE FROM api_tokens WHERE id = ? AND user_id = ?", (token_id, user_id))
 
 
-def authenticate_token(conn, secret: str, today: str | None = None) -> tuple[int, dict] | None:
+def authenticate_token(conn, secret: str, today: str | None = None,
+                       now: int | None = None) -> tuple[int, dict] | None:
     """(user id, permissions) for a valid, unexpired secret; records the day it was used."""
     if not secret.startswith(tokens.PREFIX):
         return None
     today = today or date.today().isoformat()
     row = conn.execute(
-        "SELECT id, user_id, permissions, expires_at, last_used_on FROM api_tokens WHERE secret_hash = ?",
+        "SELECT id, user_id, permissions, expires_at, access_expires_at, last_used_on FROM api_tokens "
+        "WHERE secret_hash = ?",
         (tokens.hash_secret(secret),),
     ).fetchone()
     if row is None or (row["expires_at"] and row["expires_at"] < today):
+        return None
+    # An OAuth access token lives an hour; its grant's refresh token issues the next one.
+    if row["access_expires_at"] is not None and row["access_expires_at"] <= (now or int(time.time())):
         return None
     if row["last_used_on"] != today:
         conn.execute("UPDATE api_tokens SET last_used_on = ? WHERE id = ?", (today, row["id"]))
