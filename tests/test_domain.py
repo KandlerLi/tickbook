@@ -96,7 +96,7 @@ def test_parse_amount_rejects(text):
 
 def test_format_amount():
     assert format_amount(117050, "de") == "1.170,50"
-    assert format_amount(-2358, "en") == "-23.58"
+    assert format_amount(-2358, "en") == "−23.58"
 
 
 def test_month_order_goes_first_then_defaults_order():
