@@ -19,13 +19,40 @@ document.addEventListener("click", (event) => {
   }
 });
 
-// Picking a custom colour selects the "custom" option next to it.
+// Picking a custom colour selects the "custom" option next to it and previews
+// the colour live while dragging; saving happens on "change".
 document.addEventListener("input", (event) => {
-  if (event.target.matches('input[type="color"][name="custom"]')) {
-    const radio = event.target.parentElement.querySelector('input[type="radio"]');
-    if (radio) radio.checked = true;
+  const input = event.target;
+  if (!input.matches('input[type="color"][name="custom"]')) return;
+  const radio = input.parentElement.querySelector('input[type="radio"]');
+  if (radio) radio.checked = true;
+  const form = input.closest("form");
+  const category = form?.action.match(/\/settings\/categories\/(\d+)$/);
+  if (category) {
+    document.querySelectorAll(`.c-${category[1]}`).forEach((el) => el.style.setProperty("--cat", input.value));
+  } else if (form?.action.endsWith("/settings/appearance")) {
+    const root = document.documentElement.style;
+    root.setProperty("--accent", input.value);
+    root.setProperty("--accent-2", `color-mix(in oklch, ${input.value} 65%, #1a7fa8)`);
+    root.setProperty("--on-accent", onColor(input.value));
   }
 });
+
+// Same rule as the server: WCAG relative luminance picks black or white text.
+function onColor(hex) {
+  const channel = (i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  return lum > 0.35 ? "#0c1a14" : "#ffffff";
+}
+
+function clearPreview() {
+  for (const prop of ["--accent", "--accent-2", "--on-accent"]) {
+    document.documentElement.style.removeProperty(prop);
+  }
+}
 
 // Forms marked data-autosave post on every change; the page then swaps in the
 // result (content, theme, user stylesheet) without a reload.
@@ -52,7 +79,11 @@ async function autosave(form) {
   const css = next.querySelector('link[href^="/user.css"]');
   const current = document.querySelector('link[href^="/user.css"]');
   if (css && current && css.getAttribute("href") !== current.getAttribute("href")) {
+    // Keep the live preview until the saved colours have loaded, so nothing flickers.
+    current.addEventListener("load", clearPreview, { once: true });
     current.setAttribute("href", css.getAttribute("href"));
+  } else {
+    clearPreview();
   }
   document.title = next.title;
   const shell = next.querySelector(".shell");
