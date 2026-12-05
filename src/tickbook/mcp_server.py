@@ -10,6 +10,7 @@ from importlib import metadata
 from mcp import types
 from mcp.server.lowlevel.server import Server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from . import networth, store, tokens
@@ -535,6 +536,13 @@ def error_result(message: str) -> types.CallToolResult:
     return types.CallToolResult(content=[types.TextContent(type="text", text=message)], is_error=True)
 
 
+def base_url(scope) -> str:
+    """The URL clients reach tickbook at, behind a TLS-terminating proxy too."""
+    request = Request(scope)
+    scheme = request.headers.get("x-forwarded-proto") or request.url.scheme
+    return f"{scheme}://{request.url.netloc}"
+
+
 class BearerAuth:
     """Accepts only `Authorization: Bearer <token>`; the proxy's username header plays no part here."""
 
@@ -547,8 +555,10 @@ class BearerAuth:
         scheme, _, secret = header.partition(" ")
         caller = store.authenticate_token(self.conn, secret.strip()) if scheme.lower() == "bearer" else None
         if caller is None:
-            response = JSONResponse({"error": "invalid_token"}, status_code=401,
-                                    headers={"WWW-Authenticate": 'Bearer realm="tickbook"'})
+            # RFC 9728: the metadata URL tells an OAuth client where to get a token.
+            metadata = f"{base_url(scope)}/.well-known/oauth-protected-resource"
+            response = JSONResponse({"error": "invalid_token"}, status_code=401, headers={
+                "WWW-Authenticate": f'Bearer realm="tickbook", resource_metadata="{metadata}"'})
             await response(scope, receive, send)
             return
         scope.setdefault("state", {})["tickbook_token"] = caller

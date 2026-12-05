@@ -139,6 +139,22 @@ you allow it, tick things off for you: "What's still open in December?",
 "Rent and electricity arrived, electricity was 81.40", "How did my net
 worth develop this year?".
 
+### claude.ai and the Claude apps
+
+1. In Claude, open **Settings → Connectors → Add custom connector**.
+2. Enter your tickbook address followed by `/mcp`
+   (`https://tickbook.example.com/mcp`) and leave the advanced settings
+   empty.
+3. Choose **Connect**. Claude opens tickbook: sign in if asked, pick the
+   **permissions** (they start at read-only) and choose **Allow**.
+
+The connector then works in claude.ai, Claude Desktop and the phone app.
+It shows up in **Settings → API tokens** under the app's name, where you
+can change its permissions or revoke it. It renews its access itself and
+stays connected until you revoke it, or for 90 days after it was last used.
+
+### Claude Code and other MCP clients with a token
+
 1. Open **Settings → API tokens** and choose **New token**.
 2. Give it a name and pick its **permissions** per area:
    - **Months**: *Read*, *Tick off* (book entries and enter actual amounts)
@@ -159,8 +175,9 @@ A few things to know:
   assistant removes from a month can be restored.
 - Start with read-only. Names and notes of your entries reach the assistant,
   and text in them could steer it.
-- Claude Code works with a token today. claude.ai and the Claude apps need a
-  sign-in flow (OAuth) that comes in a later version.
+- Claude Code can also connect without a token: `claude mcp add --transport
+  http tickbook https://tickbook.example.com/mcp`, then `/mcp` in Claude
+  Code signs you in through the same consent page.
 
 ## ❓ Questions
 
