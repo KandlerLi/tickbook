@@ -214,7 +214,7 @@ def format_percent(part: int, whole: int, locale: str = "de") -> str:
 
 
 def format_amount(cents: int, locale: str = "de") -> str:
-    sign = "-" if cents < 0 else ""
+    sign = "−" if cents < 0 else ""
     whole, frac = divmod(abs(cents), 100)
     grouped = f"{whole:,}"
     if locale == "de":

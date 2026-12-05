@@ -1,6 +1,6 @@
 [project]
 name = "tickbook"
-version = "1.0.0"
+version = "1.0.1"
 description = "Self-hosted household budget book: plan the month, tick entries off as they hit the account."
 readme = "README.md"
 license = "AGPL-3.0-only"

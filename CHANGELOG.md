@@ -8,6 +8,13 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-05
+
+### Fixed
+
+- Negative amounts (a loan's balance, a negative net worth or month-end
+  balance) use the same minus sign as the rest of the app.
+
 ## [1.0.0] - 2026-12-05
 
 The first release.
@@ -36,5 +43,6 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/KandlerLi/tickbook/releases/tag/v1.0.0
