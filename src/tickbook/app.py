@@ -253,6 +253,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404)
         return back(f"/m/{month}#{key}")
 
+    @app.post("/m/{month}/order")
+    async def order_month(request: Request, month: str, c: C):
+        keys = [str(k) for k in (await request.form()).getlist("key")]
+        store.reorder_month(c.conn, c.uid, check_month(month), keys)
+        return Response(status_code=204)
+
     @app.post("/m/{month}/entries")
     def add_entry(
         month: str, c: C,
@@ -324,10 +330,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if is_month(month):
             items = [d for d in items if d.occurs_in(month)]
         kind_order = {k: i for i, k in enumerate(KINDS)}
-        items.sort(key=lambda d: (kind_order[d.kind], d.name.lower(), d.valid_from))
+        items.sort(key=lambda d: (kind_order[d.kind], d.sort, d.name.lower(), d.valid_from))
         return render(
             request, c, "defaults.html",
             items=items,
+            groups={k: [d for d in items if d.kind == k] for k in KINDS},
             filter_month=month if is_month(month) else "",
             show_expired=bool(expired),
             expired_count=expired_count,
@@ -346,6 +353,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return back("/defaults", str(err))
         store.add_default(c.conn, c.uid, **fields)
         return back("/defaults")
+
+    @app.post("/defaults/order")
+    async def order_defaults(request: Request, c: C):
+        ids = [int(i) for i in (await request.form()).getlist("key") if str(i).isdigit()]
+        store.reorder_defaults(c.conn, c.uid, ids)
+        return Response(status_code=204)
 
     @app.post("/defaults/{default_id}/change")
     async def change_default(request: Request, default_id: int, c: C):

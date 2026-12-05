@@ -79,6 +79,10 @@ def get_default(conn, user_id: int, default_id: int) -> Default | None:
 
 
 def add_default(conn, user_id: int, **fields) -> int:
+    if "sort" not in fields:
+        fields["sort"] = conn.execute(
+            "SELECT COALESCE(MAX(sort), 0) + 1 FROM defaults WHERE user_id = ?", (user_id,)
+        ).fetchone()[0]
     cols = [f for f in _DEFAULT_FIELDS if f in fields]
     cur = conn.execute(
         f"INSERT INTO defaults (user_id, {', '.join(cols)}) VALUES (?, {', '.join('?' * len(cols))})",
@@ -93,6 +97,31 @@ def update_default(conn, user_id: int, default_id: int, **fields) -> None:
         f"UPDATE defaults SET {', '.join(f'{c} = ?' for c in cols)} WHERE id = ? AND user_id = ?",
         (*(fields[c] for c in cols), default_id, user_id),
     )
+
+
+def reorder_defaults(conn, user_id: int, ids: list[int]) -> None:
+    """Put `ids` in this order, in the places they held among all the user's defaults.
+
+    The page may show only some defaults (filtered, grouped by kind); the others keep their places.
+    """
+    rows = conn.execute(
+        "SELECT id FROM defaults WHERE user_id = ? ORDER BY sort, id", (user_id,)
+    ).fetchall()
+    order = [r[0] for r in rows]
+    moved = [i for i in dict.fromkeys(ids) if i in order]
+    slots = [pos for pos, i in enumerate(order) if i in set(moved)]
+    for pos, default_id in zip(slots, moved):
+        order[pos] = default_id
+    conn.execute("BEGIN")
+    try:
+        conn.executemany(
+            "UPDATE defaults SET sort = ? WHERE id = ? AND user_id = ?",
+            [(n, default_id, user_id) for n, default_id in enumerate(order, 1)],
+        )
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
 
 
 def delete_default(conn, user_id: int, default_id: int) -> None:
@@ -133,7 +162,7 @@ def change_default_from(conn, user_id: int, default_id: int, month: str, **field
 def overrides(conn, user_id: int, month: str) -> list[Override]:
     rows = conn.execute(
         "SELECT id, default_id, name, kind, category_id, amount, removed, booked, booked_amount, "
-        "booked_on, note FROM month_entries WHERE user_id = ? AND month = ?",
+        "booked_on, note, sort FROM month_entries WHERE user_id = ? AND month = ?",
         (user_id, month),
     ).fetchall()
     return [
@@ -226,6 +255,20 @@ def update_entry(conn, user_id: int, month: str, key: str, **fields) -> bool:
             (*(fields[c] for c in cols), entry_id),
         )
     return True
+
+
+def reorder_month(conn, user_id: int, month: str, keys: list[str]) -> None:
+    """Order this month's entries as `keys`; other months keep the defaults' order."""
+    conn.execute("BEGIN")
+    try:
+        for pos, key in enumerate(dict.fromkeys(keys)):
+            entry_id = _override_id(conn, user_id, month, key)
+            if entry_id is not None:
+                conn.execute("UPDATE month_entries SET sort = ? WHERE id = ?", (pos, entry_id))
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
 
 
 def add_entry(conn, user_id: int, month: str, name: str, kind: str, amount: int,

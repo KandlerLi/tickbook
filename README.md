@@ -8,10 +8,10 @@ be right now and at the end of the month.
 - **Defaults**: recurring entries (rent, salary, subscriptions, savings
   plans) with a validity range (`from`/`until`, or open-ended) and an
   interval of 1, 3, 6 or 12 months. A one-off expected entry is a default
-  valid for a single month.
+  valid for a single month. Drag them into the order you want.
 - **Month view**: filled from the defaults valid in that month; change,
-  remove or add entries for that month only; tick entries off, with the
-  actual amount when it differs.
+  remove, add or reorder entries for that month only; tick entries off,
+  with the actual amount when it differs.
 - **Balance**: a start balance carried over from the previous month (or set
   by hand), the expected balance now, at month end, and what's left over.
 - **Diagram**: a Sankey per month (income → total → categories → entries,
