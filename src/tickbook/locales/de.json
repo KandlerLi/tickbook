@@ -78,5 +78,6 @@
  "summary.set_start": "Startsaldo setzen",
  "summary.start": "Startsaldo",
  "summary.start_carried": "übernommen",
+ "summary.start_help": "Leer lassen, um den erwarteten Endstand des Vormonats zu übernehmen.",
  "summary.start_set": "manuell gesetzt"
 }

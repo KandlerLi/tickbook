@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set nav = "month" %}
 {% block title %}{{ month_label(month) }} · tickbook{% endblock %}
+{% from "_dialog.html" import dialog with context %}
 {% block content %}
 <div class="month-head">
   <a class="icon-btn" href="/m/{{ prev }}" aria-label="{{ t('month.prev') }}">‹</a>
@@ -23,18 +24,22 @@
     <span class="label">{{ t("summary.free") }}</span>
     <span class="value {% if summary.free < 0 %}neg{% endif %}">{{ fmt(summary.free) }} €</span>
   </div>
-  <details class="stat start">
-    <summary>
-      <span class="label">{{ t("summary.start") }}</span>
-      <span class="value">{{ fmt(summary.start_balance) }} €</span>
-      <span class="hint">{{ t("summary.start_set") if start_set else t("summary.start_carried") }}</span>
-    </summary>
-    <form method="post" action="/m/{{ month }}/start" class="inline">
-      <input name="start_balance" inputmode="decimal" value="{{ fmt_input(summary.start_balance) if start_set else '' }}" placeholder="{{ fmt_input(summary.start_balance) }}" aria-label="{{ t('summary.start') }}">
-      <button>{{ t("summary.set_start") }}</button>
-      {% if start_set %}<button name="clear" value="1" class="danger">{{ t("summary.clear_start") }}</button>{% endif %}
+  <button type="button" class="stat start" data-open="dlg-start">
+    <span class="label">{{ t("summary.start") }}</span>
+    <span class="value">{{ fmt(summary.start_balance) }} €</span>
+    <span class="hint">{{ t("summary.start_set") if start_set else t("summary.start_carried") }}</span>
+  </button>
+  {% call dialog("dlg-start", t("summary.start")) %}
+    <form method="post" action="/m/{{ month }}/start" class="grid">
+      <label class="wide">{{ t("summary.start") }} <input name="start_balance" inputmode="decimal" autofocus value="{{ fmt_input(summary.start_balance) if start_set else '' }}" placeholder="{{ fmt_input(summary.start_balance) }}"></label>
+      <p class="hint wide">{{ t("summary.start_help") }}</p>
+      <div class="actions wide">
+        <button>{{ t("summary.set_start") }}</button>
+        {% if start_set %}<button name="clear" value="1" class="danger">{{ t("summary.clear_start") }}</button>{% endif %}
+        <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+      </div>
     </form>
-  </details>
+  {% endcall %}
 </section>
 
 {% set ns = namespace(any=false) %}
@@ -57,21 +62,21 @@
           <form method="post" action="/m/{{ month }}/e/{{ e.key }}/toggle" class="tick">
             <button class="check" aria-pressed="{{ 'true' if e.booked else 'false' }}" aria-label="{{ t('entry.untick') if e.booked else t('entry.tick') }}: {{ e.name }}">{% if e.booked %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endif %}</button>
           </form>
-          <details class="detail">
-            <summary>
-              <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}</span>
-              {% if e.category_id in category_names %}<span class="cat">{{ category_names[e.category_id] }}</span>{% endif %}
-              <span class="amount {{ e.kind }}">
-                {{ "+" if e.kind == "income" else "−" }}{{ fmt(e.effective_amount) }} €
-                {% if e.booked and e.booked_amount is not none and e.booked_amount != e.amount %}
-                  <span class="hint">{{ t("entry.planned") }} {{ fmt(e.amount) }}</span>
-                {% endif %}
-              </span>
-            </summary>
+          <button type="button" class="row" data-open="dlg-{{ e.key }}">
+            <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}</span>
+            {% if e.category_id in category_names %}<span class="cat">{{ category_names[e.category_id] }}</span>{% endif %}
+            <span class="amount {{ e.kind }}">
+              {{ "+" if e.kind == "income" else "−" }}{{ fmt(e.effective_amount) }} €
+              {% if e.booked and e.booked_amount is not none and e.booked_amount != e.amount %}
+                <span class="hint">{{ t("entry.planned") }} {{ fmt(e.amount) }}</span>
+              {% endif %}
+            </span>
+          </button>
+          {% call dialog("dlg-" ~ e.key, e.name) %}
             <form method="post" action="/m/{{ month }}/e/{{ e.key }}" class="grid">
               <label>{{ t("field.name") }} <input name="name" value="{{ e.name }}"></label>
               <label>{{ t("field.amount") }} ({{ t("entry.planned") }}) <input name="amount" inputmode="decimal" value="{{ fmt_input(e.amount) }}"></label>
-              {% if e.booked %}<label>{{ t("entry.actual") }} <input name="booked_amount" inputmode="decimal" value="{{ fmt_input(e.booked_amount) }}"></label>{% endif %}
+              {% if e.booked %}<label>{{ t("entry.actual") }} <input name="booked_amount" inputmode="decimal" autofocus value="{{ fmt_input(e.booked_amount) }}"></label>{% endif %}
               <label>{{ t("field.category") }}
                 <select name="category_id">
                   <option value="">{{ t("field.none") }}</option>
@@ -81,10 +86,11 @@
               <label class="wide">{{ t("field.note") }} <input name="note" value="{{ e.note or '' }}"></label>
               <div class="actions wide">
                 <button>{{ t("action.save") }}</button>
-                <button formaction="/m/{{ month }}/e/{{ e.key }}/remove" class="danger">{{ t("entry.delete") if not e.default_id else t("entry.remove") }}</button>
+                <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+                <button formaction="/m/{{ month }}/e/{{ e.key }}/remove" class="danger push">{{ t("entry.delete") if not e.default_id else t("entry.remove") }}</button>
               </div>
             </form>
-          </details>
+          {% endcall %}
         {% endif %}
       </li>
     {% endfor %}
@@ -94,10 +100,10 @@
 {% endfor %}
 {% if not ns.any %}<p class="empty">{{ t("month.empty") }}</p>{% endif %}
 
-<details class="add">
-  <summary>+ {{ t("entry.add") }}</summary>
+<button type="button" class="add" data-open="dlg-add">+ {{ t("entry.add") }}</button>
+{% call dialog("dlg-add", t("entry.add")) %}
   <form method="post" action="/m/{{ month }}/entries" class="grid">
-    <label>{{ t("field.name") }} <input name="name" required></label>
+    <label>{{ t("field.name") }} <input name="name" required autofocus></label>
     <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" required></label>
     <label>{{ t("field.kind") }}
       <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if k == "expense" %}selected{% endif %}>{{ t("kind1." ~ k) }}</option>{% endfor %}</select>
@@ -108,7 +114,10 @@
         {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
       </select>
     </label>
-    <div class="actions wide"><button>{{ t("action.add") }}</button></div>
+    <div class="actions wide">
+      <button>{{ t("action.add") }}</button>
+      <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+    </div>
   </form>
-</details>
+{% endcall %}
 {% endblock %}

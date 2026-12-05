@@ -1,0 +1,9 @@
+{% macro dialog(id, title) %}
+<dialog id="{{ id }}" aria-labelledby="{{ id }}-title">
+  <header>
+    <h3 id="{{ id }}-title">{{ title }}</h3>
+    <button type="button" class="icon-close" data-close aria-label="{{ t('action.cancel') }}">×</button>
+  </header>
+  {{ caller() }}
+</dialog>
+{% endmacro %}

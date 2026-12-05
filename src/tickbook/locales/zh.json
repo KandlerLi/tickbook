@@ -78,5 +78,6 @@
  "summary.set_start": "设置期初余额",
  "summary.start": "期初余额",
  "summary.start_carried": "结转",
+ "summary.start_help": "留空则沿用上月的预计月末余额。",
  "summary.start_set": "手动设置"
 }

@@ -78,5 +78,6 @@
  "summary.set_start": "Set start balance",
  "summary.start": "Start balance",
  "summary.start_carried": "carried over",
+ "summary.start_help": "Leave empty to carry over the previous month's expected end balance.",
  "summary.start_set": "set by hand"
 }
