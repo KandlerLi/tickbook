@@ -64,7 +64,7 @@
           </form>
           <button type="button" class="row" data-open="dlg-{{ e.key }}">
             <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}</span>
-            {% if e.category_id in category_names %}<span class="cat">{{ category_names[e.category_id] }}</span>{% endif %}
+            {% if e.category_id in category_names %}<span class="cat"><span class="dot c-{{ e.category_id }}"></span>{{ category_names[e.category_id] }}</span>{% endif %}
             <span class="amount {{ e.kind }}">
               {{ "+" if e.kind == "income" else "−" }}{{ fmt(e.effective_amount) }} €
               {% if e.booked and e.booked_amount is not none and e.booked_amount != e.amount %}

@@ -48,7 +48,7 @@
   <li class="entry">
     <button type="button" class="row" data-open="dlg-d{{ d.id }}">
       <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
-      <span class="cat">{% if d.category_id in category_names %}{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
+      <span class="cat">{% if d.category_id in category_names %}<span class="dot c-{{ d.category_id }}"></span>{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
       <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
     </button>
     {% call dialog("dlg-d" ~ d.id, d.name) %}

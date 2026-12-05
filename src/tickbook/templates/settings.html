@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% set nav = "settings" %}
 {% block title %}{{ t("settings.title") }} · tickbook{% endblock %}
+{% from "_dialog.html" import dialog with context %}
 {% block content %}
 <h1>{{ t("settings.title") }}</h1>
 <p class="hint">{{ t("settings.signed_in", user=user.username) }}</p>
@@ -31,17 +32,47 @@
 </section>
 
 <section class="card">
+  <h2>{{ t("settings.appearance") }}</h2>
+  <form method="post" action="/settings/appearance">
+    <div class="radio-list">
+      {% for th in themes %}
+      <label><input type="radio" name="theme" value="{{ th }}" {% if th == theme %}checked{% endif %}><span>{{ t("theme." ~ th) }}</span></label>
+      {% endfor %}
+    </div>
+    <h3>{{ t("settings.accent") }}</h3>
+    <div class="swatches">
+      {% for name in accents %}
+      <label><input type="radio" name="accent" value="{{ name }}" {% if name == accent %}checked{% endif %}><span class="swatch sw-{{ name }}"></span>{{ t("accent." ~ name) }}</label>
+      {% endfor %}
+      <label><input type="radio" name="accent" value="custom" {% if accent not in accents %}checked{% endif %}><input type="color" name="custom" value="{{ accent if accent not in accents else '#1f8a5b' }}" aria-label="{{ t('accent.custom') }}">{{ t("accent.custom") }}</label>
+    </div>
+    <button>{{ t("action.save") }}</button>
+  </form>
+</section>
+
+<section class="card">
   <h2>{{ t("settings.categories") }}</h2>
   <ul class="plain">
     {% for cat in categories %}
     <li>
-      {{ cat.name }}
-      <form method="post" action="/settings/categories/{{ cat.id }}/delete" class="inline">
-        <button class="link danger" aria-label="{{ t('entry.delete') }}: {{ cat.name }}">×</button>
-      </form>
+      <button type="button" class="chip c-{{ cat.id }}" data-open="dlg-cat-{{ cat.id }}"><span class="dot c-{{ cat.id }}"></span>{{ cat.name }}</button>
+      {% call dialog("dlg-cat-" ~ cat.id, cat.name) %}
+        <form method="post" action="/settings/categories/{{ cat.id }}" class="grid">
+          <label>{{ t("field.name") }} <input name="name" value="{{ cat.name }}" required autofocus></label>
+          <label>{{ t("field.color") }} <input type="color" name="color" value="{{ category_color(cat.id, cat.color) }}" list="cat-palette"></label>
+          <div class="actions wide">
+            <button>{{ t("action.save") }}</button>
+            <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            <button formaction="/settings/categories/{{ cat.id }}/delete" class="danger push">{{ t("entry.delete") }}</button>
+          </div>
+        </form>
+      {% endcall %}
     </li>
     {% endfor %}
   </ul>
+  <datalist id="cat-palette">
+    {% for c in ["#e8590c", "#1c7ed6", "#2f9e44", "#ae3ec9", "#f59f00", "#0ca678", "#d6336c", "#4263eb", "#74b816", "#868e96"] %}<option value="{{ c }}"></option>{% endfor %}
+  </datalist>
   <form method="post" action="/settings/categories" class="inline">
     <input name="name" required aria-label="{{ t('field.name') }}">
     <button>{{ t("action.add") }}</button>

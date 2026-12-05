@@ -1,4 +1,11 @@
 {
+ "accent.blue": "Blue",
+ "accent.custom": "Custom",
+ "accent.green": "Green",
+ "accent.orange": "Orange",
+ "accent.pink": "Pink",
+ "accent.teal": "Teal",
+ "accent.violet": "Violet",
  "action.add": "Add",
  "action.cancel": "Cancel",
  "action.save": "Save",
@@ -34,10 +41,12 @@
  "entry.tick": "Tick off",
  "entry.untick": "Untick",
  "error.amount": "Please enter a valid amount.",
+ "error.duplicate": "That name already exists.",
  "error.month": "Please enter a month as YYYY-MM.",
  "error.name": "Please enter a name.",
  "field.amount": "Amount",
  "field.category": "Category",
+ "field.color": "Colour",
  "field.day": "Day",
  "field.interval": "Interval",
  "field.kind": "Type",
@@ -70,6 +79,8 @@
  "nav.defaults": "Defaults",
  "nav.month": "Month",
  "nav.settings": "Settings",
+ "settings.accent": "Primary colour",
+ "settings.appearance": "Appearance",
  "settings.categories": "Categories",
  "settings.month_format": "Month format",
  "settings.signed_in": "Signed in as {user}",
@@ -83,5 +94,8 @@
  "summary.start": "Start balance",
  "summary.start_carried": "carried over",
  "summary.start_help": "Leave empty to carry over the previous month's expected end balance.",
- "summary.start_set": "set by hand"
+ "summary.start_set": "set by hand",
+ "theme.dark": "Dark",
+ "theme.light": "Light",
+ "theme.system": "Like the system"
 }

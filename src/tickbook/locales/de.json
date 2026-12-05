@@ -1,4 +1,11 @@
 {
+ "accent.blue": "Blau",
+ "accent.custom": "Eigene",
+ "accent.green": "Grün",
+ "accent.orange": "Orange",
+ "accent.pink": "Pink",
+ "accent.teal": "Petrol",
+ "accent.violet": "Violett",
  "action.add": "Hinzufügen",
  "action.cancel": "Abbrechen",
  "action.save": "Speichern",
@@ -34,10 +41,12 @@
  "entry.tick": "Abhaken",
  "entry.untick": "Haken entfernen",
  "error.amount": "Bitte einen gültigen Betrag eingeben.",
+ "error.duplicate": "Dieser Name existiert bereits.",
  "error.month": "Bitte einen Monat als JJJJ-MM eingeben.",
  "error.name": "Bitte einen Namen eingeben.",
  "field.amount": "Betrag",
  "field.category": "Kategorie",
+ "field.color": "Farbe",
  "field.day": "Tag",
  "field.interval": "Rhythmus",
  "field.kind": "Art",
@@ -70,6 +79,8 @@
  "nav.defaults": "Vorlagen",
  "nav.month": "Monat",
  "nav.settings": "Einstellungen",
+ "settings.accent": "Primärfarbe",
+ "settings.appearance": "Darstellung",
  "settings.categories": "Kategorien",
  "settings.month_format": "Monatsformat",
  "settings.signed_in": "Angemeldet als {user}",
@@ -83,5 +94,8 @@
  "summary.start": "Startsaldo",
  "summary.start_carried": "übernommen",
  "summary.start_help": "Leer lassen, um den erwarteten Endstand des Vormonats zu übernehmen.",
- "summary.start_set": "manuell gesetzt"
+ "summary.start_set": "manuell gesetzt",
+ "theme.dark": "Dunkel",
+ "theme.light": "Hell",
+ "theme.system": "Wie System"
 }

@@ -18,3 +18,11 @@ document.addEventListener("click", (event) => {
     event.target.close();
   }
 });
+
+// Picking a custom colour selects the "custom" option next to it.
+document.addEventListener("input", (event) => {
+  if (event.target.matches('input[type="color"][name="custom"]')) {
+    const radio = event.target.parentElement.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+  }
+});

@@ -1,4 +1,11 @@
 {
+ "accent.blue": "蓝色",
+ "accent.custom": "自定义",
+ "accent.green": "绿色",
+ "accent.orange": "橙色",
+ "accent.pink": "粉色",
+ "accent.teal": "青色",
+ "accent.violet": "紫色",
  "action.add": "添加",
  "action.cancel": "取消",
  "action.save": "保存",
@@ -34,10 +41,12 @@
  "entry.tick": "勾选",
  "entry.untick": "取消勾选",
  "error.amount": "请输入有效金额。",
+ "error.duplicate": "该名称已存在。",
  "error.month": "请按 YYYY-MM 格式输入月份。",
  "error.name": "请输入名称。",
  "field.amount": "金额",
  "field.category": "类别",
+ "field.color": "颜色",
  "field.day": "日",
  "field.interval": "周期",
  "field.kind": "类型",
@@ -70,6 +79,8 @@
  "nav.defaults": "默认项",
  "nav.month": "月度",
  "nav.settings": "设置",
+ "settings.accent": "主题色",
+ "settings.appearance": "外观",
  "settings.categories": "类别",
  "settings.month_format": "月份格式",
  "settings.signed_in": "当前用户:{user}",
@@ -83,5 +94,8 @@
  "summary.start": "期初余额",
  "summary.start_carried": "结转",
  "summary.start_help": "留空则沿用上月的预计月末余额。",
- "summary.start_set": "手动设置"
+ "summary.start_set": "手动设置",
+ "theme.dark": "深色",
+ "theme.light": "浅色",
+ "theme.system": "跟随系统"
 }

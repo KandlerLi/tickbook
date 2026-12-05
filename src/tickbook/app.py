@@ -7,11 +7,11 @@ from typing import Annotated
 from urllib.parse import urlencode
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import db, store
+from . import db, store, theme
 from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, month_label, negotiate, translate
 
@@ -96,6 +96,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     C = Annotated[Ctx, Depends(ctx)]
 
     def render(request: Request, c: Ctx, template: str, **context) -> HTMLResponse:
+        cats = store.categories(c.conn, c.uid)
+        css = theme.user_css(c.user["accent"], cats)
         return templates.TemplateResponse(
             request,
             template,
@@ -112,7 +114,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "locales": LOCALES,
                 "kinds": KINDS,
                 "intervals": INTERVALS,
-                "categories": store.categories(c.conn, c.uid),
+                "categories": cats,
+                "category_color": theme.category_color,
+                "theme": c.user["theme"] if c.user["theme"] in theme.THEMES else "system",
+                "themes": theme.THEMES,
+                "accent": c.user["accent"] or theme.DEFAULT_ACCENT,
+                "accents": theme.ACCENTS,
+                "css_version": theme.css_version(css),
                 "error": request.query_params.get("error"),
                 "this_month": current_month(),
                 **context,
@@ -382,6 +390,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if not name.strip():
             return back("/settings", "name")
         store.add_category(c.conn, c.uid, name.strip())
+        return back("/settings")
+
+    @app.get("/user.css", include_in_schema=False)
+    def user_css(c: C):
+        css = theme.user_css(c.user["accent"], store.categories(c.conn, c.uid))
+        # Versioned URL from the page, so it can be cached for good.
+        return Response(css, media_type="text/css", headers={"Cache-Control": "private, max-age=31536000, immutable"})
+
+    @app.post("/settings/appearance")
+    def set_appearance(c: C, theme_choice: Annotated[str, Form(alias="theme")] = "",
+                       accent: Annotated[str, Form()] = "", custom: Annotated[str, Form()] = ""):
+        accent_value = custom if accent == "custom" and theme.is_hex(custom) else (
+            accent if accent in theme.ACCENTS else None)
+        store.set_appearance(c.conn, c.uid, theme_choice if theme_choice in theme.THEMES else None, accent_value)
+        return back("/settings")
+
+    @app.post("/settings/categories/{category_id}")
+    def edit_category(category_id: int, c: C, name: Annotated[str, Form()] = "",
+                      color: Annotated[str, Form()] = ""):
+        if not name.strip():
+            return back("/settings", "name")
+        try:
+            store.update_category(c.conn, c.uid, category_id, name.strip(), color if theme.is_hex(color) else None)
+        except sqlite3.IntegrityError:
+            return back("/settings", "duplicate")
         return back("/settings")
 
     @app.post("/settings/categories/{category_id}/delete")

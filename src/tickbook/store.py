@@ -36,6 +36,17 @@ def add_category(conn, user_id: int, name: str) -> int:
     ).fetchone()[0]
 
 
+def update_category(conn, user_id: int, category_id: int, name: str, color: str | None) -> None:
+    conn.execute(
+        "UPDATE categories SET name = ?, color = ? WHERE id = ? AND user_id = ?",
+        (name, color, category_id, user_id),
+    )
+
+
+def set_appearance(conn, user_id: int, theme: str | None, accent: str | None) -> None:
+    conn.execute("UPDATE users SET theme = ?, accent = ? WHERE id = ?", (theme, accent, user_id))
+
+
 def delete_category(conn, user_id: int, category_id: int) -> None:
     conn.execute("DELETE FROM categories WHERE id = ? AND user_id = ?", (category_id, user_id))
 

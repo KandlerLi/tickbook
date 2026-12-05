@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ locale }}">
+<html lang="{{ locale }}"{% if theme != "system" %} data-theme="{{ theme }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
   <title>{% block title %}{{ t("app.title") }}{% endblock %}</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/user.css?v={{ css_version }}">
   <script src="/static/htmx-2.0.11.min.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
@@ -15,7 +16,7 @@
 <div class="shell">
   <aside class="sidebar">
     <a class="brand" href="/">
-      <img src="/static/icon.svg" alt="" width="28" height="28">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="logo-a"/><stop offset="1" class="logo-b"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#logo-g)"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
       <span><b>tick</b>book</span>
     </a>
     <nav class="nav">

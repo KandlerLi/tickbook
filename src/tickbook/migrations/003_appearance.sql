@@ -1,0 +1,3 @@
+ALTER TABLE categories ADD COLUMN color TEXT;
+ALTER TABLE users ADD COLUMN theme TEXT;
+ALTER TABLE users ADD COLUMN accent TEXT;

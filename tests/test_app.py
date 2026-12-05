@@ -125,3 +125,29 @@ def test_expired_defaults_hidden_by_default(client):
 def test_month_format(client, fmt, label):
     post(client, "/settings/month-format", {"month_format": fmt})
     assert f"<h1>{label}</h1>" in page(client, "/m/2026-12")
+
+
+def test_edit_category_name_and_color(client):
+    post(client, "/settings/categories", {"name": "Wohnen"})
+    post(client, "/settings/categories/1", {"name": "Housing", "color": "#123abc"})
+    assert "Housing" in page(client, "/settings")
+    assert ".c-1 { --cat: #123abc; }" in page(client, "/user.css")
+    post(client, "/settings/categories/1", {"name": "Housing", "color": "red;}body{x"})
+    assert "#123abc" not in page(client, "/user.css")  # invalid colour falls back to the palette
+
+
+def test_rename_category_to_existing_name(client):
+    post(client, "/settings/categories", {"name": "A"})
+    post(client, "/settings/categories", {"name": "B"})
+    r = post(client, "/settings/categories/2", {"name": "A", "color": ""})
+    assert r.headers["location"].endswith("error=duplicate")
+
+
+def test_appearance(client):
+    post(client, "/settings/appearance", {"theme": "dark", "accent": "violet"})
+    html = page(client, "/settings")
+    assert 'data-theme="dark"' in html
+    assert "#b197fc" in page(client, "/user.css")
+    post(client, "/settings/appearance", {"theme": "system", "accent": "custom", "custom": "#ff0000"})
+    assert "data-theme" not in page(client, "/settings")
+    assert "--accent: light-dark(#ff0000, #ff0000)" in page(client, "/user.css")
