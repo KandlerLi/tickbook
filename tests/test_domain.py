@@ -107,3 +107,10 @@ def test_month_order_goes_first_then_defaults_order():
         "2026-11",
     )
     assert [e.name for e in entries] == ["Phone", "Rent", "Gas", "Gift"]
+
+
+def test_format_percent():
+    from tickbook.domain import format_percent
+    assert format_percent(117000, 378592, "de") == "30,9 %"
+    assert format_percent(1, 3, "en") == "33.3%"
+    assert format_percent(5, 0, "zh") == "0.0%"

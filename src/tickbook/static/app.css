@@ -368,6 +368,7 @@ main.wide { max-width: 1180px; }
 .sankey text { fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
 .sankey .lbl { font-weight: 600; }
 .sankey .amt { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.sankey .pct { fill: var(--text); font-weight: 600; }
 @media (max-width: 760px) { .segmented { margin-left: 0; } }
 
 /* Accounts */
