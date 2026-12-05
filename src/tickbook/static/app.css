@@ -278,3 +278,19 @@ input[type="color"] { padding: .15rem; width: 3rem; height: 2.4rem; cursor: poin
 .logo { width: 28px; height: 28px; stroke: var(--on-accent); stroke-width: 3.2; }
 .logo-a { stop-color: var(--accent); }
 .logo-b { stop-color: var(--accent-2); }
+
+/* Autosave confirmation. */
+.toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem);
+  padding: .5rem 1rem; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-size: .9rem; font-weight: 500;
+  opacity: 0; pointer-events: none; z-index: 20;
+}
+.toast.is-error { background: var(--danger); color: #fff; }
+.toast.show { animation: toast 1.8s ease-out; }
+@keyframes toast {
+  10%, 80% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+@media (max-width: 760px) { .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
+@media (min-width: 761px) { .toast { left: calc(50% + var(--sidebar) / 2); } }

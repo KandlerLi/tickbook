@@ -26,3 +26,50 @@ document.addEventListener("input", (event) => {
     if (radio) radio.checked = true;
   }
 });
+
+// Forms marked data-autosave post on every change; the page then swaps in the
+// result (content, theme, user stylesheet) without a reload.
+let saving = Promise.resolve();
+document.addEventListener("change", (event) => {
+  const form = event.target.closest("form[data-autosave]");
+  if (!form) return;
+  saving = saving.then(() => autosave(form));
+});
+
+async function autosave(form) {
+  const openDialog = document.querySelector("dialog[open]")?.id;
+  const response = await fetch(form.action, { method: "POST", body: new FormData(form) });
+  if (!response.ok) {
+    toast(document.getElementById("toast")?.dataset.error || "Error", true);
+    return;
+  }
+  const next = new DOMParser().parseFromString(await response.text(), "text/html");
+  history.replaceState(null, "", response.url);
+  document.documentElement.lang = next.documentElement.lang;
+  const theme = next.documentElement.dataset.theme;
+  if (theme) document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  const css = next.querySelector('link[href^="/user.css"]');
+  const current = document.querySelector('link[href^="/user.css"]');
+  if (css && current && css.getAttribute("href") !== current.getAttribute("href")) {
+    current.setAttribute("href", css.getAttribute("href"));
+  }
+  document.title = next.title;
+  const shell = next.querySelector(".shell");
+  document.querySelector(".shell").replaceWith(shell);
+  window.htmx?.process(shell);
+  if (openDialog) document.getElementById(openDialog)?.showModal();
+  if (!new URL(response.url).searchParams.has("error")) {
+    toast(document.getElementById("toast")?.dataset.saved || "✓");
+  }
+}
+
+function toast(text, isError = false) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("is-error", isError);
+  el.classList.remove("show");
+  void el.offsetWidth;  // restart the animation
+  el.classList.add("show");
+}

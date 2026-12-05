@@ -8,17 +8,17 @@
 
 <section class="card">
   <h2>{{ t("field.locale") }}</h2>
-  <form method="post" action="/settings/locale" class="inline">
+  <form method="post" action="/settings/locale" class="inline" data-autosave>
     <select name="locale" aria-label="{{ t('field.locale') }}">
       {% for code, name in locales.items() %}<option value="{{ code }}" {% if code == locale %}selected{% endif %}>{{ name }}</option>{% endfor %}
     </select>
-    <button>{{ t("action.save") }}</button>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
   </form>
 </section>
 
 <section class="card">
   <h2>{{ t("settings.month_format") }}</h2>
-  <form method="post" action="/settings/month-format">
+  <form method="post" action="/settings/month-format" data-autosave>
     <div class="radio-list">
       {% for f in month_formats %}
       <label>
@@ -27,13 +27,13 @@
       </label>
       {% endfor %}
     </div>
-    <button>{{ t("action.save") }}</button>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
   </form>
 </section>
 
 <section class="card">
   <h2>{{ t("settings.appearance") }}</h2>
-  <form method="post" action="/settings/appearance">
+  <form method="post" action="/settings/appearance" data-autosave>
     <div class="radio-list">
       {% for th in themes %}
       <label><input type="radio" name="theme" value="{{ th }}" {% if th == theme %}checked{% endif %}><span>{{ t("theme." ~ th) }}</span></label>
@@ -46,7 +46,7 @@
       {% endfor %}
       <label><input type="radio" name="accent" value="custom" {% if accent not in accents %}checked{% endif %}><input type="color" name="custom" value="{{ accent if accent not in accents else '#1f8a5b' }}" aria-label="{{ t('accent.custom') }}">{{ t("accent.custom") }}</label>
     </div>
-    <button>{{ t("action.save") }}</button>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
   </form>
 </section>
 
@@ -57,12 +57,12 @@
     <li>
       <button type="button" class="chip c-{{ cat.id }}" data-open="dlg-cat-{{ cat.id }}"><span class="dot c-{{ cat.id }}"></span>{{ cat.name }}</button>
       {% call dialog("dlg-cat-" ~ cat.id, cat.name) %}
-        <form method="post" action="/settings/categories/{{ cat.id }}" class="grid">
+        <form method="post" action="/settings/categories/{{ cat.id }}" class="grid" data-autosave>
           <label>{{ t("field.name") }} <input name="name" value="{{ cat.name }}" required autofocus></label>
           <label>{{ t("field.color") }} <input type="color" name="color" value="{{ category_color(cat.id, cat.color) }}" list="cat-palette"></label>
           <div class="actions wide">
-            <button>{{ t("action.save") }}</button>
-            <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            <noscript><button>{{ t("action.save") }}</button></noscript>
+            <button type="button" class="secondary" data-close>{{ t("action.done") }}</button>
             <button formaction="/settings/categories/{{ cat.id }}/delete" class="danger push">{{ t("entry.delete") }}</button>
           </div>
         </form>
