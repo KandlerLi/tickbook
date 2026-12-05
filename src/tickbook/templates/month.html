@@ -44,7 +44,7 @@
   {% if items %}
   {% set ns.any = true %}
   <section class="group">
-    <h2>{{ t("kind." ~ kind) }}</h2>
+    <h2>{{ t("kind." ~ kind) }} <span class="sum {{ kind }}">{{ "+" if kind == "income" else "−" }}{{ fmt(sums[kind]) }} €</span></h2>
     <ul class="entries" data-sort-url="/m/{{ month }}/order">
     {% for e in items %}
       <li id="{{ e.key }}" data-key="{{ e.key }}" class="entry {{ 'booked' if e.booked }} {{ 'removed' if e.removed }}">
