@@ -104,3 +104,101 @@ function toast(text, isError = false) {
   void el.offsetWidth;  // restart the animation
   el.classList.add("show");
 }
+
+// Lists marked data-sort-url are reordered with the .grip handle (pointer: mouse,
+// touch and pen alike; keyboard: arrow keys) and post their new order there.
+document.addEventListener("pointerdown", (event) => {
+  const grip = event.target.closest(".grip");
+  if (!grip || event.button !== 0) return;
+  const item = grip.closest("li");
+  const list = item.parentElement;
+  event.preventDefault();
+  grip.setPointerCapture(event.pointerId);
+  const before = sortKeys(list);
+  item.classList.add("dragging");
+  document.body.classList.add("sorting");
+  let lastY = event.clientY;
+  let scrolling = 0;
+
+  // The neighbours move, never the dragged item: taking it out of the document,
+  // even for a moment, drops the pointer capture and ends the drag.
+  const middle = (li) => {
+    const box = li.getBoundingClientRect();
+    return box.top + box.height / 2;
+  };
+  const place = () => {
+    let prev, next;
+    while ((prev = item.previousElementSibling) && lastY < middle(prev)) {
+      list.insertBefore(prev, item.nextElementSibling);
+    }
+    while ((next = item.nextElementSibling) && lastY > middle(next)) {
+      list.insertBefore(next, item);
+    }
+  };
+  // Near the window's edge the page scrolls, so long lists work on a phone too.
+  const autoScroll = () => {
+    const edge = 60;
+    const step = lastY < edge ? -8 : lastY > innerHeight - edge ? 8 : 0;
+    if (step) {
+      scrollBy(0, step);
+      place();
+    }
+    scrolling = requestAnimationFrame(autoScroll);
+  };
+  scrolling = requestAnimationFrame(autoScroll);
+
+  const move = (e) => {
+    lastY = e.clientY;
+    place();
+  };
+  const end = () => {
+    cancelAnimationFrame(scrolling);
+    grip.removeEventListener("pointermove", move);
+    grip.removeEventListener("pointerup", end);
+    grip.removeEventListener("pointercancel", end);
+    item.classList.remove("dragging");
+    document.body.classList.remove("sorting");
+    if (sortKeys(list).join() !== before.join()) saveOrder(list);
+  };
+  grip.addEventListener("pointermove", move);
+  grip.addEventListener("pointerup", end);
+  grip.addEventListener("pointercancel", end);
+});
+
+document.addEventListener("keydown", (event) => {
+  const grip = event.target.closest?.(".grip");
+  if (!grip || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+  event.preventDefault();
+  const item = grip.closest("li");
+  const list = item.parentElement;
+  const prev = item.previousElementSibling;
+  const next = item.nextElementSibling;
+  if (event.key === "ArrowUp" && prev) {
+    list.insertBefore(prev, next);
+  } else if (event.key === "ArrowDown" && next) {
+    list.insertBefore(next, item);
+  } else {
+    return;
+  }
+  saveOrder(list);
+});
+
+function sortKeys(list) {
+  return [...list.children].map((li) => li.dataset.key);
+}
+
+let ordering = Promise.resolve();
+function saveOrder(list) {
+  const body = new FormData();
+  for (const key of sortKeys(list)) body.append("key", key);
+  ordering = ordering.then(async () => {
+    const response = await fetch(list.dataset.sortUrl, { method: "POST", body }).catch(() => null);
+    const el = document.getElementById("toast");
+    if (response?.ok) {
+      toast(el?.dataset.ordered || "✓");
+    } else {
+      toast(el?.dataset.error || "Error", true);
+      setTimeout(() => location.reload(), 1200);
+    }
+  });
+}

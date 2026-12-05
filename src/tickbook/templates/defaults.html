@@ -2,6 +2,7 @@
 {% set nav = "defaults" %}
 {% block title %}{{ t("defaults.title") }} · tickbook{% endblock %}
 {% from "_dialog.html" import dialog with context %}
+{% from "_grip.html" import grip with context %}
 {% macro default_fields(d=None, month_fields=True) %}
   <label>{{ t("field.name") }} <input name="name" value="{{ d.name if d else '' }}" required {% if not d %}autofocus{% endif %}></label>
   <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" value="{{ fmt_input(d.amount) if d else '' }}" required></label>
@@ -43,9 +44,13 @@
 </div>
 
 {% if not items %}<p class="empty">{{ t("defaults.none") }}</p>{% endif %}
-<ul class="entries defaults">
-{% for d in items %}
-  <li class="entry">
+{% for kind in kinds %}{% if groups[kind] %}
+<section class="group">
+<h2>{{ t("kind." ~ kind) }}</h2>
+<ul class="entries defaults" data-sort-url="/defaults/order">
+{% for d in groups[kind] %}
+  <li class="entry" data-key="{{ d.id }}">
+    {{ grip(d.name) }}
     <button type="button" class="row" data-open="dlg-d{{ d.id }}">
       <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
       <span class="cat">{% if d.category_id in category_names %}<span class="dot c-{{ d.category_id }}"></span>{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
@@ -97,6 +102,8 @@
   </li>
 {% endfor %}
 </ul>
+</section>
+{% endif %}{% endfor %}
 
 <button type="button" class="fab" data-open="dlg-new" aria-label="{{ t('defaults.new') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ t("defaults.new") }}</span></button>
 {% call dialog("dlg-new", t("defaults.new")) %}

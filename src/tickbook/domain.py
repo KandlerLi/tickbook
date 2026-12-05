@@ -64,6 +64,7 @@ class Override:
     booked_amount: int | None = None
     booked_on: str | None = None
     note: str | None = None
+    sort: int | None = None
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,8 @@ class Entry:
     removed: bool = False
     day: int | None = None
     sort: int = 0
+    # Position set by dragging in this month; ahead of the defaults' order when set.
+    month_sort: int | None = None
 
     @property
     def effective_amount(self) -> int:
@@ -127,7 +130,8 @@ def entries_for_month(
                 )
             )
     kind_order = {k: i for i, k in enumerate(KINDS)}
-    entries.sort(key=lambda e: (kind_order[e.kind], e.day or 32, e.sort, e.name.lower()))
+    entries.sort(key=lambda e: (kind_order[e.kind], e.month_sort is None, e.month_sort or 0,
+                                e.sort, e.name.lower()))
     return entries
 
 
@@ -143,6 +147,7 @@ def _apply(entry: Entry, o: Override) -> Entry:
         booked_amount=o.booked_amount,
         booked_on=o.booked_on,
         note=o.note,
+        month_sort=o.sort,
     )
 
 

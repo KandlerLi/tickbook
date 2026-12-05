@@ -43,7 +43,7 @@
     {% if error %}<p class="error" role="alert">{{ t("error." ~ error) }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <div id="toast" class="toast" role="status" aria-live="polite" data-saved="{{ t('settings.saved') }}" data-error="{{ t('settings.save_failed') }}"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" data-saved="{{ t('settings.saved') }}" data-error="{{ t('settings.save_failed') }}" data-ordered="{{ t('order.saved') }}"></div>
 </div>
 </body>
 </html>

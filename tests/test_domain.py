@@ -97,3 +97,13 @@ def test_parse_amount_rejects(text):
 def test_format_amount():
     assert format_amount(117050, "de") == "1.170,50"
     assert format_amount(-2358, "en") == "-23.58"
+
+
+def test_month_order_goes_first_then_defaults_order():
+    entries = entries_for_month(
+        [d(1, "Rent", amount=1), d(2, "Gas", amount=1), d(3, "Phone", amount=1)],
+        [Override(id=7, default_id=3, sort=0), Override(id=8, default_id=1, sort=1),
+         Override(id=9, default_id=None, name="Gift", kind="expense", amount=5)],
+        "2026-11",
+    )
+    assert [e.name for e in entries] == ["Phone", "Rent", "Gas", "Gift"]

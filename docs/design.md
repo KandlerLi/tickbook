@@ -54,7 +54,8 @@ A default is a recurring planned entry:
 | `valid_from` | first month (`YYYY-MM`) it applies to |
 | `valid_until` | last month it applies to; empty means open-ended |
 | `interval_months` | 1 = monthly, 3 = quarterly, 6 = half-yearly, 12 = yearly |
-| `day` | optional day of month, used only for sorting |
+| `day` | optional day of month, informational |
+| `sort` | position, set by dragging on the defaults page |
 
 A default occurs in month `m` when `valid_from <= m <= valid_until` and
 `months_between(valid_from, m) % interval_months == 0`. A one-off planned
@@ -77,7 +78,13 @@ entries**:
 - an override of a default's occurrence (other name/amount/category, or
   removed for this month only),
 - an extra entry that has no default,
-- the booking state of either: `booked`, `booked_amount`, `booked_on`.
+- the booking state of either: `booked`, `booked_amount`, `booked_on`,
+- a position (`sort`) once entries are dragged into another order in this
+  month.
+
+Entries are listed by kind, then in the defaults' order; a month whose
+entries were dragged uses its own order instead, and anything added after
+that (a new default, an extra entry) goes to the end.
 
 Because of that, a change to the defaults automatically shows up in every
 month in its validity range, including months already opened, while
@@ -117,7 +124,8 @@ defaults        id, user_id, name, kind, category_id, amount,
                 valid_from, valid_until NULL, interval_months, day NULL, sort
 month_entries   id, user_id, month, default_id NULL,
                 name NULL, kind NULL, category_id NULL, amount NULL,  -- NULL = take the default's
-                removed BOOL, booked BOOL, booked_amount NULL, booked_on NULL, note NULL
+                removed BOOL, booked BOOL, booked_amount NULL, booked_on NULL, note NULL,
+                sort NULL                                               -- NULL = the defaults' order
                 UNIQUE (user_id, month, default_id)
 months          user_id, month, start_balance NULL                      -- only stored when overridden
 accounts        id, user_id, name, kind, archived BOOL, sort

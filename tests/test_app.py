@@ -211,3 +211,74 @@ def test_migration_turns_savings_into_expenses(tmp_path):
     conn.execute("INSERT INTO defaults (user_id, name, kind, amount, valid_from) VALUES (1, 'ETF', 'saving', 25000, '2026-01')")
     db.migrate(conn)
     assert conn.execute("SELECT kind FROM defaults").fetchone()[0] == "expense"
+
+
+def names(html, *wanted):
+    """The wanted names in the order they appear on the page."""
+    return sorted(wanted, key=html.index)
+
+
+def order(client, url, keys):
+    r = client.post(url, data={"key": keys}, headers=ALICE)
+    assert r.status_code == 204, r.text
+
+
+def test_new_defaults_append_in_order(client):
+    add_default(client, name="Rent")
+    add_default(client, name="Gas", day="1")
+    add_default(client, name="Internet")
+    assert names(page(client, "/m/2026-12"), "Rent", "Gas", "Internet") == ["Rent", "Gas", "Internet"]
+
+
+def test_reorder_defaults_applies_to_every_month(client):
+    for name in ("Rent", "Gas", "Internet"):
+        add_default(client, name=name)
+    order(client, "/defaults/order", ["3", "1", "2"])
+    for url in ("/defaults", "/m/2026-02", "/m/2027-07"):
+        assert names(page(client, url), "Rent", "Gas", "Internet") == ["Internet", "Rent", "Gas"]
+
+
+def test_reorder_some_defaults_keeps_the_others_in_place(client):
+    for name in ("A-rent", "B-gas", "C-old", "D-net"):
+        add_default(client, name=name)
+    order(client, "/defaults/order", ["4", "2", "1"])  # C-old not shown, e.g. expired
+    assert names(page(client, "/m/2026-12"), "A-rent", "B-gas", "C-old", "D-net") == ["D-net", "B-gas", "C-old", "A-rent"]
+
+
+def test_reorder_month_only_changes_that_month(client):
+    for name in ("Rent", "Gas", "Internet"):
+        add_default(client, name=name)
+    post(client, "/m/2026-12/entries", {"name": "Gift", "amount": "50", "kind": "expense", "category_id": ""})
+    order(client, "/m/2026-12/order", ["e1", "d3", "d1", "d2"])
+    assert names(page(client, "/m/2026-12"), "Rent", "Gas", "Internet", "Gift") == ["Gift", "Internet", "Rent", "Gas"]
+    assert names(page(client, "/m/2026-11"), "Rent", "Gas", "Internet") == ["Rent", "Gas", "Internet"]
+    # Added after sorting: at the end of that month.
+    add_default(client, name="Phone")
+    assert names(page(client, "/m/2026-12"), "Gas", "Phone") == ["Gas", "Phone"]
+
+
+def test_reorder_ignores_other_users_entries(client):
+    add_default(client, name="Rent")
+    bob = {"Remote-User": "bob"}
+    r = client.post("/m/2026-12/order", data={"key": ["d1"]}, headers=bob)
+    assert r.status_code == 204
+    r = client.post("/defaults/order", data={"key": ["1"]}, headers=bob)
+    assert r.status_code == 204
+    assert "Rent" not in client.get("/m/2026-12", headers=bob).text
+
+
+def test_migration_numbers_defaults_in_display_order(tmp_path):
+    from importlib import resources
+
+    from tickbook import db
+    conn = db.connect(str(tmp_path / "m.db"))
+    for f in ("001_initial.sql", "002_month_format.sql", "003_appearance.sql", "004_drop_saving_kind.sql"):
+        conn.executescript((resources.files("tickbook.migrations") / f).read_text())
+    conn.execute("PRAGMA user_version = 4")
+    conn.execute("INSERT INTO users (id, username) VALUES (1, 'a')")
+    for name, day in (("Zoo", 3), ("Bank", None), ("Alpha", None), ("Rent", 1)):
+        conn.execute("INSERT INTO defaults (user_id, name, kind, amount, valid_from, day) "
+                     "VALUES (1, ?, 'expense', 100, '2026-01', ?)", (name, day))
+    db.migrate(conn)
+    rows = conn.execute("SELECT name FROM defaults ORDER BY sort").fetchall()
+    assert [r[0] for r in rows] == ["Rent", "Zoo", "Alpha", "Bank"]

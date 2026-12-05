@@ -2,6 +2,7 @@
 {% set nav = "month" %}
 {% block title %}{{ month_label(month) }} · tickbook{% endblock %}
 {% from "_dialog.html" import dialog with context %}
+{% from "_grip.html" import grip with context %}
 {% block content %}
 {% with base="/m", suffix="", view="list" %}{% include "_month_head.html" %}{% endwith %}
 
@@ -44,9 +45,10 @@
   {% set ns.any = true %}
   <section class="group">
     <h2>{{ t("kind." ~ kind) }}</h2>
-    <ul class="entries">
+    <ul class="entries" data-sort-url="/m/{{ month }}/order">
     {% for e in items %}
-      <li id="{{ e.key }}" class="entry {{ 'booked' if e.booked }} {{ 'removed' if e.removed }}">
+      <li id="{{ e.key }}" data-key="{{ e.key }}" class="entry {{ 'booked' if e.booked }} {{ 'removed' if e.removed }}">
+        {{ grip(e.name) }}
         {% if e.removed %}
           <span class="name">{{ e.name }}</span>
           <span class="hint">{{ t("entry.removed") }}</span>
