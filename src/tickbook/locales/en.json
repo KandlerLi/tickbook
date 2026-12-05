@@ -54,6 +54,8 @@
  "defaults.intro": "Recurring planned entries. Each month is filled from the defaults valid in it.",
  "defaults.new": "New default",
  "defaults.none": "No defaults yet.",
+ "defaults.per_month": "per month",
+ "defaults.per_month_help": "An average month of the defaults valid now: a yearly default counts a twelfth, a quarterly one a third.",
  "defaults.show_expired": "Show expired ({n})",
  "defaults.tab_correct": "Correct",
  "defaults.tab_end": "End",
@@ -189,5 +191,9 @@
  "tokens.tab_edit": "Edit",
  "tokens.tab_regenerate": "Regenerate",
  "tokens.tab_revoke": "Revoke",
- "tokens.title": "API tokens"
+ "tokens.title": "API tokens",
+ "undo.action": "Undo",
+ "undo.removed": "{name} removed for this month",
+ "undo.ticked": "{name} ticked off",
+ "undo.unticked": "{name} unticked"
 }

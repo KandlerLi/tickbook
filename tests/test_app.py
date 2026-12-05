@@ -296,9 +296,49 @@ def test_group_sums_in_month_and_defaults(client):
     assert "−1,320.00 €</span></h2>" in html  # ticked or not; the booked amount counts
     post(client, "/m/2026-12/e/d1/remove")
     assert "−150.00 €</span></h2>" in page(client, "/m/2026-12")
-    assert "−1,313.00 €</span></h2>" in page(client, "/defaults")
+    assert "−1,313.00 € <span class=\"per\">per month</span></span></h2>" in page(client, "/defaults")
 
 
 def test_settings_show_the_version(client):
     from importlib.metadata import version
     assert f"tickbook {version('tickbook')}" in page(client, "/settings")
+
+
+def test_defaults_sum_is_an_average_month(client):
+    add_default(client, amount="1000")
+    add_default(client, name="Car tax", amount="1200", interval_months="12", valid_from="2026-03")
+    add_default(client, name="Later", amount="500", valid_from="2099-01")
+    html = page(client, "/defaults")
+    assert "−1,100.00 € <span class=\"per\">per month</span>" in html
+    assert "−2,200.00 €" in page(client, "/defaults?month=2027-03")
+    assert "−1,000.00 €" in page(client, "/defaults?month=2027-04")
+
+
+def test_tick_offers_undo(client):
+    add_default(client)
+    r = post(client, "/m/2026-12/e/d1/toggle")
+    assert r.headers["location"] == "/m/2026-12?undo=ticked&key=d1#d1"
+    html = page(client, "/m/2026-12?undo=ticked&key=d1")
+    assert "Rent ticked off" in html and 'action="/m/2026-12/e/d1/toggle"' in html.split("undo-toast")[1]
+    # A stale offer that no longer matches the entry's state is not shown.
+    assert "undo-toast" not in page(client, "/m/2026-12?undo=unticked&key=d1")
+
+
+def test_undoing_an_untick_restores_the_actual_amount(client):
+    add_default(client)
+    post(client, "/m/2026-12/e/d1/toggle")
+    post(client, "/m/2026-12/e/d1", {"name": "Rent", "amount": "1170", "booked_amount": "1180.50",
+                                     "category_id": "", "note": ""})
+    r = post(client, "/m/2026-12/e/d1/toggle")
+    assert "undo=unticked" in r.headers["location"] and "amount=1180.50" in r.headers["location"]
+    post(client, "/m/2026-12/e/d1/toggle", {"booked_amount": "1180.50", "booked_on": "2026-12-03"})
+    html = page(client, "/m/2026-12")
+    assert 'aria-pressed="true"' in html and "1,180.50" in html
+
+
+def test_remove_offers_restore(client):
+    add_default(client)
+    r = post(client, "/m/2026-12/e/d1/remove")
+    assert "undo=removed&key=d1" in r.headers["location"]
+    html = page(client, "/m/2026-12?undo=removed&key=d1")
+    assert "Rent removed for this month" in html and 'action="/m/2026-12/e/d1/restore"' in html

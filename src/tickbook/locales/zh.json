@@ -54,6 +54,8 @@
  "defaults.intro": "周期性的计划条目。每个月会根据当月有效的默认项自动填充。",
  "defaults.new": "新建默认项",
  "defaults.none": "还没有默认项。",
+ "defaults.per_month": "每月",
+ "defaults.per_month_help": "当前有效默认项的月平均值：每年一次的按十二分之一计算，每季度一次的按三分之一计算。",
  "defaults.show_expired": "显示已过期({n})",
  "defaults.tab_correct": "更正",
  "defaults.tab_end": "结束",
@@ -189,5 +191,9 @@
  "tokens.tab_edit": "编辑",
  "tokens.tab_regenerate": "重新生成",
  "tokens.tab_revoke": "撤销",
- "tokens.title": "API 令牌"
+ "tokens.title": "API 令牌",
+ "undo.action": "撤销",
+ "undo.removed": "已在本月移除{name}",
+ "undo.ticked": "已勾选{name}",
+ "undo.unticked": "已取消勾选{name}"
 }

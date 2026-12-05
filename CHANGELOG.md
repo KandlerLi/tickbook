@@ -8,6 +8,22 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-05
+
+### Added
+
+- After ticking, unticking or removing an entry, a toast offers to undo it
+  for a few seconds. Undoing an untick brings back the actual amount and
+  booking date the entry had.
+
+### Fixed
+
+- The totals on the defaults page counted a yearly or half-yearly default
+  as if it were due every month. Without a month filter they now show an
+  average month of the defaults valid now (a yearly one counts a twelfth),
+  marked "per month". With a month filter they still show exactly what
+  that month gets.
+
 ## [1.2.0] - 2026-12-05
 
 ### Added
@@ -90,7 +106,9 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/KandlerLi/tickbook/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/KandlerLi/tickbook/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/KandlerLi/tickbook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/KandlerLi/tickbook/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...v1.0.1

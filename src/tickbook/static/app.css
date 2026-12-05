@@ -77,6 +77,7 @@ main { width: 100%; min-width: 0; max-width: 820px; margin: 0 auto; padding: 1.5
 h1 { font-size: 1.5rem; margin: .2rem 0 1rem; }
 h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 1.8rem 0 .55rem; }
 h2 .sum { margin-left: .45rem; text-transform: none; letter-spacing: 0; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--text); }
+h2 .sum .per { font-weight: 400; color: var(--muted); }
 h3 { font-size: 1rem; margin: 0; }
 
 /* Month header */
@@ -309,6 +310,21 @@ input[type="color"] { padding: .15rem; width: 3rem; height: 2.4rem; cursor: poin
 }
 @media (max-width: 760px) { .toast { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
 @media (min-width: 761px) { .toast { left: calc(50% + var(--sidebar) / 2); } }
+/* Undo offer after ticking or removing an entry; above the add button on phones. */
+.undo-toast {
+  position: fixed; left: 50%; bottom: 1.5rem; transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: .9rem; max-width: calc(100vw - 2rem);
+  padding: .45rem .5rem .45rem 1rem; border-radius: 999px;
+  background: var(--text); color: var(--bg); font-size: .9rem; font-weight: 500;
+  animation: undo-in .2s ease-out; transition: opacity .4s;
+}
+.undo-toast span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.undo-toast form { margin: 0; }
+.undo-toast button.link { color: var(--accent-soft); font-weight: 650; padding: .3rem .6rem; white-space: nowrap; }
+.undo-toast.gone { opacity: 0; pointer-events: none; }
+@keyframes undo-in { from { opacity: 0; transform: translate(-50%, 1rem); } }
+@media (max-width: 760px) { .undo-toast { bottom: calc(9rem + env(safe-area-inset-bottom)); } }
+@media (min-width: 761px) { .undo-toast { left: calc(50% + var(--sidebar) / 2); } }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset legend { padding: 0; margin-bottom: .2rem; }
 

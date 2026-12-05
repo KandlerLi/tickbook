@@ -77,6 +77,11 @@ SECURITY_HEADERS = {
 }
 
 
+def fmt_cents(cents: int | None) -> str:
+    """An amount as a form field takes it back: "81.40"."""
+    return "" if cents is None else f"{cents / 100:.2f}"
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     conn = db.connect(settings.db_path)
@@ -127,7 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "t": c.t,
                 "fmt": lambda cents: format_amount(cents, c.locale),
                 "pct": lambda part, whole: format_percent(part, whole, c.locale),
-                "fmt_input": lambda cents: "" if cents is None else f"{cents / 100:.2f}",
+                "fmt_input": fmt_cents,
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
                 "date_label": lambda d: date_label(c.locale, d, c.month_format),
                 "month_format": c.month_format,
@@ -152,8 +157,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             },
         )
 
-    def back(url: str, error: str | None = None) -> RedirectResponse:
-        return RedirectResponse(url + ("?" + urlencode({"error": error}) if error else ""), status_code=303)
+    def back(url: str, error: str | None = None, **params: str) -> RedirectResponse:
+        path, _, fragment = url.partition("#")
+        query = urlencode(({"error": error} if error else {}) | params)
+        return RedirectResponse(path + ("?" + query if query else "") + ("#" + fragment if fragment else ""),
+                                status_code=303)
 
     def check_month(month: str) -> str:
         if not is_month(month):
@@ -189,9 +197,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sums={k: sum(e.effective_amount for e in groups[k] if not e.removed) for k in KINDS},
             summary=summarize(entries, start),
             start_set=start_set,
+            undo=undo_offer(request, entries),
             category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
             today=date.today().isoformat(),
         )
+
+    def undo_offer(request: Request, entries) -> dict | None:
+        """What the toast after ticking or removing offers to undo, from the redirect's query."""
+        q = request.query_params
+        action, key = q.get("undo"), q.get("key")
+        entry = next((e for e in entries if e.key == key), None)
+        state = {"ticked": entry and entry.booked and not entry.removed,
+                 "unticked": entry and not entry.booked and not entry.removed,
+                 "removed": entry and entry.removed}
+        if not state.get(action):
+            return None
+        return {"action": action, "entry": entry, "amount": q.get("amount", ""), "on": q.get("on", "")}
 
     @app.get("/m/{month}/sankey", response_class=HTMLResponse)
     def sankey_view(request: Request, month: str, c: C, source: str = "planned"):
@@ -222,17 +243,26 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return back(url)
 
     @app.post("/m/{month}/e/{key}/toggle")
-    def toggle(month: str, key: str, c: C):
+    def toggle(month: str, key: str, c: C,
+               booked_amount: Annotated[str, Form()] = "", booked_on: Annotated[str, Form()] = ""):
+        """Tick or untick. Undoing an untick sends the amount and date it had, so they come back."""
         check_month(month)
         entry = next((e for e in store.month_entries(c.conn, c.uid, month) if e.key == key), None)
         if entry is None:
             raise HTTPException(404)
         if entry.booked:
             store.update_entry(c.conn, c.uid, month, key, booked=0, booked_amount=None, booked_on=None)
-        else:
-            store.update_entry(c.conn, c.uid, month, key, booked=1, booked_amount=entry.amount,
-                               booked_on=date.today().isoformat())
-        return back(f"/m/{month}#{key}")
+            undone = {"amount": fmt_cents(entry.booked_amount), "on": entry.booked_on or ""}
+            return back(f"/m/{month}#{key}", undo="unticked", key=key, **undone)
+        try:
+            amount = amount_or_none(booked_amount)
+            day = date.fromisoformat(booked_on).isoformat() if booked_on else None
+        except ValueError:
+            amount, day = None, None
+        store.update_entry(c.conn, c.uid, month, key, booked=1,
+                           booked_amount=entry.amount if amount is None else amount,
+                           booked_on=day or date.today().isoformat())
+        return back(f"/m/{month}#{key}", undo="ticked", key=key)
 
     @app.post("/m/{month}/e/{key}")
     def edit_entry(
@@ -266,9 +296,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         check_month(month)
         if key.startswith("e"):
             store.delete_extra_entry(c.conn, c.uid, month, key)
-        elif not store.update_entry(c.conn, c.uid, month, key, removed=1):
+            return back(f"/m/{month}")
+        if not store.update_entry(c.conn, c.uid, month, key, removed=1):
             raise HTTPException(404)
-        return back(f"/m/{month}")
+        return back(f"/m/{month}#{key}", undo="removed", key=key)
 
     @app.post("/m/{month}/e/{key}/restore")
     def restore_entry(month: str, key: str, c: C):
@@ -306,6 +337,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # Defaults
 
+    def defaults_sums(items, month: str | None, this_month: str) -> dict[str, int]:
+        """Filtered by month: what that month gets. Otherwise the average month of the
+        defaults valid now, a yearly one counting a twelfth, so the sum compares to income."""
+        if month:
+            return {k: sum(d.amount for d in items if d.kind == k) for k in KINDS}
+        now = [d for d in items if d.valid_from <= this_month and not (d.valid_until and d.valid_until < this_month)]
+        return {k: round(sum(d.amount / d.interval_months for d in now if d.kind == k)) for k in KINDS}
+
     @app.get("/defaults", response_class=HTMLResponse)
     def defaults_view(request: Request, c: C, month: str = "", expired: str = ""):
         items = store.defaults(c.conn, c.uid)
@@ -321,7 +360,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             request, c, "defaults.html",
             items=items,
             groups={k: [d for d in items if d.kind == k] for k in KINDS},
-            sums={k: sum(d.amount for d in items if d.kind == k) for k in KINDS},
+            sums=defaults_sums(items, month if is_month(month) else None, this_month),
             filter_month=month if is_month(month) else "",
             show_expired=bool(expired),
             expired_count=expired_count,
