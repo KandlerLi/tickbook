@@ -76,6 +76,7 @@ main { width: 100%; min-width: 0; max-width: 820px; margin: 0 auto; padding: 1.5
 
 h1 { font-size: 1.5rem; margin: .2rem 0 1rem; }
 h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 1.8rem 0 .55rem; }
+h2 .sum { margin-left: .45rem; text-transform: none; letter-spacing: 0; font-size: .85rem; font-variant-numeric: tabular-nums; color: var(--text); }
 h3 { font-size: 1rem; margin: 0; }
 
 /* Month header */
@@ -182,7 +183,7 @@ body.sorting { user-select: none; cursor: grabbing; }
 .detail .name { grid-area: name; overflow-wrap: anywhere; }
 .detail .cat { grid-area: cat; font-size: .8rem; color: var(--muted); }
 .detail .amount { grid-area: amount; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; flex-direction: column; }
-.amount.income { color: var(--income); }
+.amount.income, h2 .sum.income { color: var(--income); }
 .tag { font-size: .7rem; color: var(--accent-2); border: 1px solid currentColor; border-radius: 999px; padding: 0 .4rem; }
 .tag.muted { color: var(--muted); }
 

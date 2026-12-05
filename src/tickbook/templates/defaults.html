@@ -46,7 +46,7 @@
 {% if not items %}<p class="empty">{{ t("defaults.none") }}</p>{% endif %}
 {% for kind in kinds %}{% if groups[kind] %}
 <section class="group">
-<h2>{{ t("kind." ~ kind) }}</h2>
+<h2>{{ t("kind." ~ kind) }} <span class="sum {{ kind }}">{{ "+" if kind == "income" else "−" }}{{ fmt(sums[kind]) }} €</span></h2>
 <ul class="entries defaults" data-sort-url="/defaults/order">
 {% for d in groups[kind] %}
   <li class="entry" data-key="{{ d.id }}">

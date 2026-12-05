@@ -282,3 +282,17 @@ def test_migration_numbers_defaults_in_display_order(tmp_path):
     db.migrate(conn)
     rows = conn.execute("SELECT name FROM defaults ORDER BY sort").fetchall()
     assert [r[0] for r in rows] == ["Rent", "Zoo", "Alpha", "Bank"]
+
+
+def test_group_sums_in_month_and_defaults(client):
+    add_default(client, name="Rent", amount="1170")
+    add_default(client, name="Gas", amount="143")
+    add_default(client, name="Salary", amount="3000", kind="income")
+    post(client, "/m/2026-12/e/d2/toggle")
+    post(client, "/m/2026-12/e/d2", {"name": "Gas", "amount": "143", "booked_amount": "150", "category_id": "", "note": ""})
+    html = page(client, "/m/2026-12")
+    assert "+3,000.00 €</span></h2>" in html
+    assert "−1,320.00 €</span></h2>" in html  # ticked or not; the booked amount counts
+    post(client, "/m/2026-12/e/d1/remove")
+    assert "−150.00 €</span></h2>" in page(client, "/m/2026-12")
+    assert "−1,313.00 €</span></h2>" in page(client, "/defaults")
