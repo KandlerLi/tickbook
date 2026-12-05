@@ -8,6 +8,14 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+### Fixed
+
+- A newly created or regenerated API token now appears right in the API
+  tokens section, scrolled into view and selected. It used to appear at the
+  top of the page, out of sight after creating it further down.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
@@ -61,7 +69,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/KandlerLi/tickbook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/KandlerLi/tickbook/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/KandlerLi/tickbook/releases/tag/v1.0.0

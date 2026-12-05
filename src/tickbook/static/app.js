@@ -1,3 +1,12 @@
+// A freshly created token is shown once: bring it into view and select it, since the
+// boosted form keeps the scroll position where the dialog was.
+document.addEventListener("htmx:afterSettle", () => {
+  const box = document.getElementById("new-token");
+  if (!box) return;
+  box.scrollIntoView({ block: "center" });
+  box.querySelector("input")?.select();
+});
+
 // Delegated on document so it survives hx-boost swapping the body.
 document.addEventListener("click", (event) => {
   const opener = event.target.closest("[data-open]");

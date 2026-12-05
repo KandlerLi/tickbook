@@ -404,7 +404,7 @@ main.wide { max-width: 1180px; }
 @media (max-width: 760px) { .chart { font-size: 20px; } .chart .pt { r: 6; } }
 
 /* API tokens */
-.new-secret { border-color: var(--accent); }
+.new-secret { border: 2px solid var(--accent); border-radius: var(--radius); padding: .4rem .9rem; margin: .8rem 0; scroll-margin-top: 1rem; }
 .copy-row { display: flex; gap: .4rem; margin: .4rem 0 .8rem; }
 .copy-row input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .85rem; }
 .permissions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }

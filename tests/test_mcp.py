@@ -229,3 +229,10 @@ def test_token_section_is_in_the_page_body(client):
     page = client.get("/settings", headers=ALICE).text
     assert re.search(r"<title>(.*?)</title>", page, re.S).group(1).strip() == "Settings · tickbook"
     assert page.index('id="tokens"') > page.index("<body")
+
+
+def test_new_token_is_shown_inside_the_token_section(client):
+    r = client.post("/settings/tokens", headers=ALICE, data={"name": "x", "expiry": "7"})
+    section = r.text[r.text.index('id="tokens"'):]
+    assert 'id="new-token"' in section
+    assert 'action="/settings/tokens#new-token"' in r.text
