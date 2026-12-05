@@ -200,7 +200,7 @@ Non-root user, read-only root filesystem, writes only to `/data` (and
 `/tmp`), listens on 8080, `/healthz` for probes. Image published to
 `ghcr.io/kandlerli/tickbook`.
 
-## API tokens and MCP (planned: 1.1 tokens and MCP, 1.2 OAuth)
+## API tokens and MCP (1.1: tokens and MCP; planned 1.2: OAuth)
 
 An MCP server lets an AI client (Claude Code, claude.ai, Claude Desktop,
 the phone app) read the book and, if allowed, book entries or change the
@@ -334,5 +334,5 @@ proxies.
 4. Accounts and net worth.
 5. Translations de/en/zh.
 6. k3s deployment, backup, then retire the old Sankey export job.
-7. API tokens and the MCP server (1.1).
+7. API tokens and the MCP server (1.1, done).
 8. OAuth for claude.ai and the Claude apps (1.2).

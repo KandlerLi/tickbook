@@ -9,6 +9,15 @@ document.addEventListener("click", (event) => {
     }
     return;
   }
+  const copier = event.target.closest("[data-copy]");
+  if (copier) {
+    const field = document.getElementById(copier.dataset.copy);
+    navigator.clipboard?.writeText(field.value).then(
+      () => toast(copier.dataset.copied),
+      () => { field.select(); },
+    );
+    return;
+  }
   if (event.target.closest("[data-close]")) {
     event.target.closest("dialog")?.close();
     return;

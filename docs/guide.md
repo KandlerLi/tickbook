@@ -132,6 +132,36 @@ last 12 months or all time.
 - **Archive** an account you've closed: it no longer counts, but its history
   stays.
 
+## 🤖 Use tickbook with Claude (MCP)
+
+tickbook has an MCP server, so an AI assistant can read your book and, if
+you allow it, tick things off for you: "What's still open in December?",
+"Rent and electricity arrived, electricity was 81.40", "How did my net
+worth develop this year?".
+
+1. Open **Settings → API tokens** and choose **New token**.
+2. Give it a name and pick its **permissions** per area:
+   - **Months**: *Read*, *Tick off* (book entries and enter actual amounts)
+     or *Read and write* (also change, remove and add entries for a month,
+     and set the start balance).
+   - **Defaults** and **Accounts**: *Read* or *Read and write*.
+3. Choose when it **expires**, then **Create token**. Copy the token right
+   away: it's shown only once. The page also shows the ready-made command
+   for Claude Code.
+
+You can change a token's name and permissions any time, **regenerate** it
+(a new secret with a new expiry, same permissions) or **revoke** it. The
+list shows when each token was last used.
+
+A few things to know:
+
+- Tokens can never delete anything or change your settings. What an
+  assistant removes from a month can be restored.
+- Start with read-only. Names and notes of your entries reach the assistant,
+  and text in them could steer it.
+- Claude Code works with a token today. claude.ai and the Claude apps need a
+  sign-in flow (OAuth) that comes in a later version.
+
 ## ❓ Questions
 
 **Does tickbook connect to my bank?** No. Everything is entered by hand, on

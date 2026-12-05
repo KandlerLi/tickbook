@@ -2,9 +2,49 @@
 {% set nav = "settings" %}
 {% block title %}{{ t("settings.title") }} · tickbook{% endblock %}
 {% from "_dialog.html" import dialog with context %}
+{% macro permission_fields(current) %}
+  <fieldset class="wide permissions">
+    <legend>{{ t("tokens.permissions") }}</legend>
+    {% for area, levels in token_areas.items() %}
+    <label>{{ t("tokens.area." ~ area) }}
+      <select name="perm_{{ area }}">
+        {% for level in levels %}<option value="{{ level }}" {% if current.get(area, "none") == level %}selected{% endif %}>{{ t("tokens.level." ~ level) }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+    <p class="hint">{{ t("tokens.permissions_help") }}</p>
+  </fieldset>
+{% endmacro %}
+{% macro expiry_fields() %}
+  <label>{{ t("tokens.expiry") }}
+    <select name="expiry">
+      {% for days in expiry_days %}<option value="{{ days }}" {% if days == default_expiry %}selected{% endif %}>{{ t("tokens.days", n=days) }}</option>{% endfor %}
+      <option value="custom">{{ t("tokens.custom_date") }}</option>
+      <option value="none">{{ t("tokens.no_expiry") }}</option>
+    </select>
+  </label>
+  <label class="expiry-custom">{{ t("tokens.custom_date") }} <input name="expiry_custom" type="date" min="{{ today }}"></label>
+  <p class="hint wide">{{ t("tokens.expiry_help") }}</p>
+{% endmacro %}
 {% block content %}
 <h1>{{ t("settings.title") }}</h1>
 <p class="hint">{{ t("settings.signed_in", user=user.username) }} · tickbook {{ version }}</p>
+
+{% if new_secret %}
+<section class="card new-secret" role="status">
+  <h2>{{ t("tokens.created", name=new_secret_name) }}</h2>
+  <p>{{ t("tokens.copy_now") }}</p>
+  <div class="copy-row">
+    <input id="new-secret" readonly value="{{ new_secret }}" aria-label="{{ t('tokens.secret') }}">
+    <button type="button" data-copy="new-secret" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
+  </div>
+  <p class="hint">{{ t("tokens.claude_code") }}</p>
+  <div class="copy-row">
+    <input id="new-secret-cmd" readonly value='claude mcp add --transport http tickbook {{ mcp_url }} --header "Authorization: Bearer {{ new_secret }}"' aria-label="{{ t('tokens.claude_code') }}">
+    <button type="button" data-copy="new-secret-cmd" data-copied="{{ t('tokens.copied') }}">{{ t("tokens.copy") }}</button>
+  </div>
+</section>
+{% endif %}
 
 <section class="card">
   <h2>{{ t("field.locale") }}</h2>
@@ -83,5 +123,73 @@
     <input name="name" required aria-label="{{ t('field.name') }}">
     <button>{{ t("action.add") }}</button>
   </form>
+</section>
+<section class="card" id="tokens">
+  <h2>{{ t("tokens.title") }}</h2>
+  <p class="hint">{{ t("tokens.intro") }}</p>
+  <p class="hint">{{ t("tokens.endpoint") }} <code>{{ mcp_url }}</code></p>
+  {% if api_tokens %}
+  <ul class="entries tokens">
+    {% for tok in api_tokens %}
+    <li class="entry">
+      <button type="button" class="row" data-open="dlg-token-{{ tok.id }}">
+        <span class="name">{{ tok.name }}{% if tok.client_name %} <span class="tag">{{ tok.client_name }}</span>{% endif %}</span>
+        <span class="cat">tbk_{{ tok.secret_hint }}… · {% for area in token_areas %}{{ t("tokens.area." ~ area) }}: {{ t("tokens.level." ~ tok.permissions.get(area, "none")) }}{% if not loop.last %} · {% endif %}{% endfor %}<br>
+          {% if tok.expires_at and tok.expires_at < today %}<span class="neg">{{ t("tokens.expired") }}</span>{% elif tok.expires_at %}{{ t("tokens.expires", date=date_label(tok.expires_at)) }}{% else %}{{ t("tokens.no_expiry") }}{% endif %} · {% if tok.last_used_on %}{{ t("tokens.last_used", date=date_label(tok.last_used_on)) }}{% else %}{{ t("tokens.never_used") }}{% endif %}</span>
+      </button>
+      {% call dialog("dlg-token-" ~ tok.id, tok.name) %}
+        <div class="tabs" role="radiogroup">
+          <input type="radio" name="tab-token-{{ tok.id }}" id="tab-token-{{ tok.id }}-edit" checked>
+          <label for="tab-token-{{ tok.id }}-edit">{{ t("tokens.tab_edit") }}</label>
+          <input type="radio" name="tab-token-{{ tok.id }}" id="tab-token-{{ tok.id }}-regen">
+          <label for="tab-token-{{ tok.id }}-regen">{{ t("tokens.tab_regenerate") }}</label>
+          <input type="radio" name="tab-token-{{ tok.id }}" id="tab-token-{{ tok.id }}-revoke">
+          <label for="tab-token-{{ tok.id }}-revoke">{{ t("tokens.tab_revoke") }}</label>
+
+          <form method="post" action="/settings/tokens/{{ tok.id }}" class="grid panel panel-1">
+            <label class="wide">{{ t("field.name") }} <input name="name" value="{{ tok.name }}" required></label>
+            {{ permission_fields(tok.permissions) }}
+            <div class="actions wide">
+              <button>{{ t("action.save") }}</button>
+              <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            </div>
+          </form>
+
+          <form method="post" action="/settings/tokens/{{ tok.id }}/regenerate" class="grid panel panel-2">
+            <p class="hint wide">{{ t("tokens.regenerate_help") }}</p>
+            {{ expiry_fields() }}
+            <div class="actions wide">
+              <button>{{ t("tokens.regenerate") }}</button>
+              <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            </div>
+          </form>
+
+          <form method="post" action="/settings/tokens/{{ tok.id }}/delete" class="grid panel panel-3" hx-confirm="{{ t('tokens.revoke_confirm') }}">
+            <p class="hint wide">{{ t("tokens.revoke_help") }}</p>
+            <div class="actions wide">
+              <button class="danger">{{ t("tokens.revoke") }}</button>
+              <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            </div>
+          </form>
+        </div>
+      {% endcall %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="hint">{{ t("tokens.none") }}</p>
+  {% endif %}
+  <button type="button" data-open="dlg-token-new">{{ t("tokens.new") }}</button>
+  {% call dialog("dlg-token-new", t("tokens.new")) %}
+    <form method="post" action="/settings/tokens" class="grid">
+      <label class="wide">{{ t("field.name") }} <input name="name" placeholder="Claude Code" required autofocus></label>
+      {{ permission_fields(read_only) }}
+      {{ expiry_fields() }}
+      <div class="actions wide">
+        <button>{{ t("tokens.create") }}</button>
+        <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+      </div>
+    </form>
+  {% endcall %}
 </section>
 {% endblock %}

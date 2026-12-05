@@ -47,6 +47,9 @@ takes a couple of minutes a week.
   where your money goes in euros and percent.
 - 🏦 **Accounts and net worth**: note your balances now and then, and watch
   your net worth grow in a chart. Loans count against it.
+- 🤖 **Talk to your book**: connect Claude Code (or any MCP client) and
+  ask "what's still open this month?" or "rent and power arrived, power was
+  81.40". API tokens with fine-grained permissions decide what it may do.
 - 🎨 **Make it yours**: light, dark or system theme, an accent colour,
   colours per category, and the month format you prefer.
 - 🌍 **English, German and Chinese.**

@@ -402,3 +402,15 @@ main.wide { max-width: 1180px; }
 .check-line input { min-height: 0; accent-color: var(--accent); }
 @media (max-width: 760px) { .acct-row .spark { display: none; } }
 @media (max-width: 760px) { .chart { font-size: 20px; } .chart .pt { r: 6; } }
+
+/* API tokens */
+.new-secret { border-color: var(--accent); }
+.copy-row { display: flex; gap: .4rem; margin: .4rem 0 .8rem; }
+.copy-row input { flex: 1; min-width: 0; font-family: ui-monospace, monospace; font-size: .85rem; }
+.permissions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }
+.permissions legend, .permissions .hint { grid-column: 1 / -1; }
+.tokens { margin-bottom: .8rem; }
+code { font-family: ui-monospace, monospace; font-size: .85em; overflow-wrap: anywhere; }
+/* The date field only matters when "On a date" is chosen. */
+.expiry-custom { display: none !important; }
+form:has(select[name="expiry"] option[value="custom"]:checked) .expiry-custom { display: flex !important; }
