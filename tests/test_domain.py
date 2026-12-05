@@ -63,7 +63,7 @@ def test_summary_balance_now_and_end():
         [
             d(1, "Salary", kind="income", amount=357792),
             d(2, "Rent", amount=117000),
-            d(3, "ETF", kind="saving", amount=25000),
+            d(3, "ETF", amount=25000),
             d(4, "Gas", amount=18800),
         ],
         [

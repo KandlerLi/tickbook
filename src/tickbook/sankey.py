@@ -49,7 +49,7 @@ class Diagram:
 
 def build(entries: list[Entry], category_names: dict[int, str], labels: dict[str, str],
           actual: bool) -> Diagram | None:
-    """labels: 'total', 'free', 'deficit', 'uncategorized', 'saving' in the user's language."""
+    """labels: 'total', 'free', 'deficit', 'uncategorized' in the user's language."""
     def amount(e: Entry) -> int:
         return e.effective_amount if actual else e.amount
 
@@ -71,8 +71,6 @@ def build(entries: list[Entry], category_names: dict[int, str], labels: dict[str
     for e in outflows:
         if e.category_id in category_names:
             key, label, css = f"c{e.category_id}", category_names[e.category_id], f"n-cat c-{e.category_id}"
-        elif e.kind == "saving":
-            key, label, css = "saving", labels["saving"], "n-saving"
         else:
             key, label, css = "none", labels["uncategorized"], "n-none"
         group = groups.setdefault(key, Node(key, label, 0, 2, css))

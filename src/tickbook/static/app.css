@@ -13,7 +13,6 @@
   --accent-soft: color-mix(in srgb, var(--accent) 16%, var(--surface));
   --income: light-dark(#1f8a5b, #3ccf8e);
   --expense: var(--text);
-  --saving: light-dark(#2a6fc0, #7fb2f0);
   --danger: light-dark(#c0392b, #ff8a7a);
   --radius: 12px;
   --sidebar: 15rem;
@@ -168,7 +167,6 @@ button.stat:hover { border-color: var(--accent); }
 .detail .cat { grid-area: cat; font-size: .8rem; color: var(--muted); }
 .detail .amount { grid-area: amount; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; flex-direction: column; }
 .amount.income { color: var(--income); }
-.amount.saving { color: var(--saving); }
 .tag { font-size: .7rem; color: var(--accent-2); border: 1px solid currentColor; border-radius: 999px; padding: 0 .4rem; }
 .tag.muted { color: var(--muted); }
 
@@ -342,13 +340,11 @@ main.wide { max-width: 1180px; }
 .sankey .n-total { --n: var(--accent); }
 .sankey .n-free { --n: var(--accent-2); }
 .sankey .n-deficit { --n: var(--danger); }
-.sankey .n-saving { --n: var(--saving); }
 .sankey .n-cat { --n: var(--cat); }
 .sankey .node rect { fill: var(--n); }
 .sankey .link { fill: var(--muted); opacity: .28; transition: opacity .12s; }
 .sankey .link.n-income { fill: var(--income); }
 .sankey .link.n-deficit { fill: var(--danger); }
-.sankey .link.n-saving { fill: var(--saving); }
 .sankey .link.n-free { fill: var(--accent-2); }
 .sankey .link.n-cat { fill: var(--cat); }
 .sankey .link:hover { opacity: .55; }

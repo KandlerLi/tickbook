@@ -40,7 +40,6 @@ the entry's **kind**:
 |---|---|
 | `income` | + |
 | `expense` | − |
-| `saving` | − (money moved to a savings account or depot) |
 
 Every entry has a **category** (e.g. Housing, Media, Savings). Categories
 are per user and group the Sankey diagram.
@@ -90,11 +89,11 @@ Each month has a **start balance**: the previous month's expected end
 balance, unless the user overrides it with the real balance (needed for the
 first month, and useful whenever the plan drifted from reality).
 
-- **Expected balance now** = start + booked income − booked expenses and
-  savings, using the booked (actual) amount.
+- **Expected balance now** = start + booked income − booked expenses,
+  using the booked (actual) amount.
 - **Expected end balance** = expected balance now + open income − open
-  expenses and savings, using the planned amount.
-- **Free** = income − expenses − savings for the whole month; the Sankey's
+  expenses, using the planned amount.
+- **Free** = income − expenses for the whole month; the Sankey's
   remainder node.
 
 ### Accounts
@@ -134,7 +133,7 @@ SQL migration files applied in order on startup.
 ## Views
 
 - **Month** (`/m/2026-12`, default: current month): entries grouped income
-  first, then expenses and savings; a tick box per entry; inline edit of
+  first, then expenses; a tick box per entry; inline edit of
   the actual amount; add an extra entry; totals; start balance (editable),
   expected balance now, expected end balance, free amount. Previous/next
   month navigation. Usable on a phone.

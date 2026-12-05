@@ -177,7 +177,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         diagram = sankey.build(
             store.month_entries(c.conn, c.uid, month),
             {r["id"]: r["name"] for r in cats},
-            {k: c.t(f"sankey.{k}") for k in ("total", "free", "deficit", "uncategorized", "saving")},
+            {k: c.t(f"sankey.{k}") for k in ("total", "free", "deficit", "uncategorized")},
             actual,
         )
         return render(

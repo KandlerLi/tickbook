@@ -193,3 +193,21 @@ def test_accounts_are_isolated(client):
     assert client.post("/accounts/1/balance", data={"amount": "1", "day": "2026-12-02"}, headers=bob).status_code == 404
     post(client, "/accounts/balances/1/delete", headers=bob)
     assert "100.00" in page(client, "/accounts?range=all")
+
+
+def test_saving_kind_is_gone(client):
+    add_default(client, name="ETF", amount="250", kind="saving")
+    r = client.get("/defaults", headers=ALICE)
+    assert "ETF" not in r.text  # rejected: only income and expense exist
+
+
+def test_migration_turns_savings_into_expenses(tmp_path):
+    from tickbook import db
+    conn = db.connect(str(tmp_path / "m.db"))
+    for f in ("001_initial.sql", "002_month_format.sql", "003_appearance.sql"):
+        conn.executescript((__import__("importlib").resources.files("tickbook.migrations") / f).read_text())
+    conn.execute("PRAGMA user_version = 3")
+    conn.execute("INSERT INTO users (id, username) VALUES (1, 'a')")
+    conn.execute("INSERT INTO defaults (user_id, name, kind, amount, valid_from) VALUES (1, 'ETF', 'saving', 25000, '2026-01')")
+    db.migrate(conn)
+    assert conn.execute("SELECT kind FROM defaults").fetchone()[0] == "expense"

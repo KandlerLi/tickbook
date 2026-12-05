@@ -4,7 +4,7 @@ import re
 from dataclasses import dataclass, replace
 from datetime import date
 
-KINDS = ("income", "expense", "saving")
+KINDS = ("income", "expense")
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -151,14 +151,13 @@ class Summary:
     start_balance: int
     income: int
     expense: int
-    saving: int
     balance_now: int
     balance_end: int
     open_count: int
 
     @property
     def free(self) -> int:
-        return self.income - self.expense - self.saving
+        return self.income - self.expense
 
 
 def summarize(entries: list[Entry], start_balance: int) -> Summary:
@@ -170,7 +169,6 @@ def summarize(entries: list[Entry], start_balance: int) -> Summary:
         start_balance=start_balance,
         income=totals["income"],
         expense=totals["expense"],
-        saving=totals["saving"],
         balance_now=start_balance + booked,
         balance_end=start_balance + booked + open_,
         open_count=sum(1 for e in active if not e.booked),

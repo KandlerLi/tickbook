@@ -1,7 +1,7 @@
 from tickbook.domain import Entry
 from tickbook.sankey import build
 
-LABELS = {k: k for k in ("total", "free", "deficit", "uncategorized", "saving")}
+LABELS = {k: k for k in ("total", "free", "deficit", "uncategorized")}
 
 
 def e(key, name, kind, amount, cat=None, booked=False, booked_amount=None):
@@ -18,12 +18,12 @@ def test_flows_balance_with_free_remainder():
         e("d1", "Salary", "income", 300000),
         e("d2", "Rent", "expense", 100000, cat=1),
         e("d3", "Gas", "expense", 20000, cat=1),
-        e("d4", "ETF", "saving", 50000),
-    ], {1: "Housing"}, LABELS, actual=False)
+        e("d4", "ETF", "expense", 50000, cat=2),
+    ], {1: "Housing", 2: "Savings"}, LABELS, actual=False)
     n = by_key(d)
     assert n["total"].value == 300000
     assert n["c1"].value == 120000 and [c.label for c in n["c1"].children] == ["Rent", "Gas"]
-    assert n["saving"].value == 50000
+    assert n["c2"].value == 50000
     assert n["free"].value == 130000
     assert "deficit" not in n
 
