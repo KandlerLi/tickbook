@@ -18,4 +18,7 @@ RUN pip install . && rm -rf /app/src \
 USER 10020
 VOLUME /data
 EXPOSE 8080
+# For plain Docker; Kubernetes uses its own probes and ignores this.
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
 CMD ["uvicorn", "tickbook.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--proxy-headers", "--no-server-header"]
