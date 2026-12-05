@@ -4,7 +4,7 @@
 {% from "_dialog.html" import dialog with context %}
 {% block content %}
 <h1>{{ t("settings.title") }}</h1>
-<p class="hint">{{ t("settings.signed_in", user=user.username) }}</p>
+<p class="hint">{{ t("settings.signed_in", user=user.username) }} · tickbook {{ version }}</p>
 
 <section class="card">
   <h2>{{ t("field.locale") }}</h2>

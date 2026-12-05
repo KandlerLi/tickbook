@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to tickbook. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and tickbook uses
+[Semantic Versioning](https://semver.org/): a major version changes when an
+update needs you to act (a removed setting, a migration you can't go back
+from), a minor version adds features, a patch version fixes bugs.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-05
+
+The first release.
+
+### Added
+
+- Defaults: recurring planned income and expenses with a validity range and
+  a monthly, quarterly, half-yearly or yearly interval. Change one from a
+  given month on, end it, or correct it in every month.
+- Month view, filled from the defaults valid in that month: tick entries off
+  when they are booked, with the actual amount if it differs; change, remove
+  or add entries for one month only.
+- Balance now, at the end of the month and what is left over, with a start
+  balance carried over from the previous month or set by hand.
+- Totals per kind next to the Income and Expenses headings.
+- Drag-and-drop ordering (mouse, touch or keyboard) for defaults and for a
+  single month.
+- A Sankey diagram per month from planned or actual amounts, with each
+  node's share in percent.
+- Accounts: dated balances per account, net worth and its history as a
+  chart, archived accounts.
+- Categories with their own colours; light, dark and system theme, an
+  accent colour, and a choice of month formats.
+- English, German and Chinese.
+- Multiple users behind an authenticating reverse proxy, one SQLite file,
+  no outbound network access.
+- The version is shown on the settings page.
+
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/KandlerLi/tickbook/releases/tag/v1.0.0
