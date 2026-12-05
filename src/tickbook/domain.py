@@ -207,6 +207,12 @@ def parse_amount(text: str) -> int:
     return -cents if negative else cents
 
 
+def format_percent(part: int, whole: int, locale: str = "de") -> str:
+    """part's share of whole, one decimal; German puts a space before the sign."""
+    value = f"{part / whole * 100:.1f}" if whole else "0.0"
+    return f"{value.replace('.', ',')} %" if locale == "de" else f"{value}%"
+
+
 def format_amount(cents: int, locale: str = "de") -> str:
     sign = "-" if cents < 0 else ""
     whole, frac = divmod(abs(cents), 100)

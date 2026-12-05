@@ -164,6 +164,7 @@ def test_sankey_page(client):
     add_default(client)
     html = page(client, "/m/2026-12/sankey")
     assert "<svg" in html and "Salary" in html and "Free" in html
+    assert '<tspan class="pct">39.0%</tspan>' in html  # rent: 1170 of 3000
     assert "Nothing to show" in page(client, "/m/2026-12/sankey?source=actual")
 
 

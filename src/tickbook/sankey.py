@@ -11,9 +11,9 @@ from .domain import Entry
 FLOW_HEIGHT = 360   # px for the whole month's money
 MIN_SLOT = 18       # px a node takes at least, so labels don't collide
 GAPS = (14, 0, 16, 10)
-COLUMN_X = (150, 370, 580, 780)  # column 0 is labelled on its left
+COLUMN_X = (190, 390, 590, 870)  # column 0 is labelled on its left
 NODE_WIDTH = 14
-LABEL_SPACE = 200
+LABEL_SPACE = 270
 PAD = 20
 
 

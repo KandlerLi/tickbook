@@ -12,7 +12,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import db, networth, sankey, store, theme
-from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
+from .domain import (
+    KINDS, add_months, current_month, format_amount, format_percent, is_month, parse_amount, summarize,
+)
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
 INTERVALS = (1, 3, 6, 12)
@@ -104,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {
                 "t": c.t,
                 "fmt": lambda cents: format_amount(cents, c.locale),
+                "pct": lambda part, whole: format_percent(part, whole, c.locale),
                 "fmt_input": lambda cents: "" if cents is None else f"{cents / 100:.2f}",
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
                 "date_label": lambda d: date_label(c.locale, d, c.month_format),
