@@ -165,3 +165,31 @@ def test_sankey_page(client):
     html = page(client, "/m/2026-12/sankey")
     assert "<svg" in html and "Salary" in html and "Free" in html
     assert "Nothing to show" in page(client, "/m/2026-12/sankey?source=actual")
+
+
+def test_accounts_flow(client):
+    post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "1.500,00", "day": "2026-11-01"})
+    post(client, "/accounts", {"name": "Depot", "kind": "depot", "amount": "", "day": ""})
+    post(client, "/accounts/2/balance", {"amount": "20000", "day": "2026-11-15"})
+    post(client, "/accounts/1/balance", {"amount": "1200", "day": "2026-12-01"})
+    html = page(client, "/accounts?range=all")
+    assert "21,200.00" in html  # 1200 + 20000
+    assert "<svg class=\"chart\"" in html
+    post(client, "/accounts/2", {"name": "Depot", "kind": "depot", "archived": "1"})
+    assert "1,200.00 €</span>" in page(client, "/accounts")
+
+
+def test_same_day_balance_replaces(client):
+    post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "100", "day": "2026-12-01"})
+    post(client, "/accounts/1/balance", {"amount": "250", "day": "2026-12-01"})
+    html = page(client, "/accounts?range=all")
+    assert html.count("class=\"date\"") == 1 and "250.00" in html
+
+
+def test_accounts_are_isolated(client):
+    post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "100", "day": "2026-12-01"})
+    bob = {"Remote-User": "bob"}
+    assert "Giro" not in page(client, "/accounts", headers=bob)
+    assert client.post("/accounts/1/balance", data={"amount": "1", "day": "2026-12-02"}, headers=bob).status_code == 404
+    post(client, "/accounts/balances/1/delete", headers=bob)
+    assert "100.00" in page(client, "/accounts?range=all")

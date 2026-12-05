@@ -257,10 +257,10 @@ section.card h2 { margin-top: .9rem; }
 .tabs > input:checked + label { background: var(--accent-soft); color: var(--accent); }
 .tabs > input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tabs > .panel { display: none; flex-basis: 100%; }
-.tabs:has(> input:nth-of-type(1):checked) > .panel-change,
-.tabs:has(> input:nth-of-type(2):checked) > .panel-end,
-.tabs:has(> input:nth-of-type(3):checked) > .panel-correct { display: grid; }
-.panel-correct { gap: .4rem; }
+.tabs:has(> input:nth-of-type(1):checked) > .panel-1,
+.tabs:has(> input:nth-of-type(2):checked) > .panel-2,
+.tabs:has(> input:nth-of-type(3):checked) > .panel-3 { display: grid; }
+.tabs > div.panel { gap: .4rem; }
 .icon-close:focus:not(:focus-visible) { outline: none; }
 
 /* Category colour dot; .c-<id> classes come from the per-user stylesheet. */
@@ -356,3 +356,35 @@ main.wide { max-width: 1180px; }
 .sankey .lbl { font-weight: 600; }
 .sankey .amt { fill: var(--muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .segmented { margin-left: 0; } }
+
+/* Accounts */
+.networth { display: grid; grid-template-columns: minmax(200px, 1fr) 3fr; gap: .7rem; margin: 1rem 0 1.4rem; }
+@media (max-width: 900px) { .networth { grid-template-columns: 1fr; } }
+.networth .stat.hero { justify-content: center; }
+.change { font-size: .9rem; font-weight: 600; }
+.chart-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: .6rem .8rem .4rem; min-width: 0; }
+.chart-card .toolbar { margin: 0 0 .2rem; justify-content: flex-end; }
+.chart { display: block; width: 100%; height: auto; stroke: none; font-size: 12px; }
+.chart .grid-line { stroke: var(--line); stroke-width: 1; }
+.chart .zero-line { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart .axis { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .area { fill: url(#nw-g); }
+.chart .nw-a { stop-color: var(--accent); stop-opacity: .35; }
+.chart .nw-b { stop-color: var(--accent); stop-opacity: 0; }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.chart .pt:hover { fill: var(--accent); }
+.spark { width: 90px; height: 28px; fill: none; stroke: var(--accent); stroke-width: 2; flex-shrink: 0; }
+.acct-row { grid-template-areas: "name spark amount" "cat spark amount"; grid-template-columns: 1fr auto auto; }
+.acct-row .spark { grid-area: spark; }
+.amount.neg-amount { color: var(--danger); }
+.entry.archived { opacity: .6; }
+.history { list-style: none; margin: .4rem 0 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+.history li { display: flex; align-items: center; gap: .6rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+.history li:first-child { border-top: 0; }
+.history .date { flex: 1; color: var(--muted); }
+.history .val { font-variant-numeric: tabular-nums; font-weight: 600; }
+.check-line { flex-direction: row !important; align-items: center; gap: .5rem !important; color: var(--text) !important; font-size: .9rem !important; }
+.check-line input { min-height: 0; accent-color: var(--accent); }
+@media (max-width: 760px) { .acct-row .spark { display: none; } }
+@media (max-width: 760px) { .chart { font-size: 20px; } .chart .pt { r: 6; } }

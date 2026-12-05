@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% set nav = "accounts" %}
+{% block title %}{{ t("accounts.title") }} · tickbook{% endblock %}
+{% from "_dialog.html" import dialog with context %}
+{% macro kind_select(selected="checking") %}
+  <select name="kind">{% for k in account_kinds %}<option value="{{ k }}" {% if k == selected %}selected{% endif %}>{{ t("account_kind." ~ k) }}</option>{% endfor %}</select>
+{% endmacro %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<h1>{{ t("accounts.title") }}</h1>
+
+<section class="networth">
+  <div class="stat hero">
+    <span class="label">{{ t("accounts.net_worth") }}</span>
+    <span class="value big">{{ fmt(total) }} €</span>
+    {% if change is not none %}
+      <span class="change">{{ "+" if change >= 0 else "−" }}{{ fmt(change|abs) }} €</span>
+      <span class="hint">{{ t("accounts.since", date=date_label(change_since)) }}</span>
+    {% endif %}
+  </div>
+  <div class="chart-card">
+    <div class="toolbar">
+      <a class="pill" aria-pressed="{{ 'true' if range == '12m' else 'false' }}" href="/accounts?range=12m">{{ t("accounts.range_12m") }}</a>
+      <a class="pill" aria-pressed="{{ 'true' if range == 'all' else 'false' }}" href="/accounts?range=all">{{ t("accounts.range_all") }}</a>
+    </div>
+    {% if chart %}
+    <svg class="chart" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ t('accounts.chart') }}">
+      <defs><linearGradient id="nw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="nw-a"/><stop offset="1" class="nw-b"/></linearGradient></defs>
+      {% for y, v in chart.grid %}
+        <line class="grid-line" x1="100" x2="{{ chart.width - 16 }}" y1="{{ y }}" y2="{{ y }}"/>
+        <text class="axis" x="92" y="{{ y }}" text-anchor="end" dominant-baseline="middle">{{ fmt(v)[:-3] if v % 100 == 0 else fmt(v) }} €</text>
+      {% endfor %}
+      {% if chart.zero_y is not none %}<line class="zero-line" x1="100" x2="{{ chart.width - 16 }}" y1="{{ chart.zero_y }}" y2="{{ chart.zero_y }}"/>{% endif %}
+      <path class="area" d="{{ chart.area }}"/>
+      <path class="line" d="{{ chart.line }}"/>
+      {% for p in chart.points %}
+        <circle class="pt" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ date_label(p.day) }}: {{ fmt(p.value) }} €</title></circle>
+      {% endfor %}
+      {% for x, d in chart.xlabels %}
+        <text class="axis" x="{{ x }}" y="{{ chart.height - 8 }}" text-anchor="{{ 'start' if loop.first else ('end' if loop.last else 'middle') }}">{{ date_label(d) }}</text>
+      {% endfor %}
+    </svg>
+    {% else %}
+      <p class="empty">{{ t("accounts.chart_empty") }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<h2>{{ t("accounts.list") }}</h2>
+{% if not accounts %}<p class="empty">{{ t("accounts.none") }}</p>{% endif %}
+<ul class="entries">
+{% for a in accounts %}
+  {% set last = latest.get(a.id) %}
+  <li class="entry {{ 'archived' if a.archived }}">
+    <button type="button" class="row acct-row" data-open="dlg-acct-{{ a.id }}">
+      <span class="name">{{ a.name }}{% if a.archived %} <span class="tag muted">{{ t("accounts.archived") }}</span>{% endif %}</span>
+      <span class="cat">{{ t("account_kind." ~ a.kind) }}{% if last %} · {{ date_label(last[0]) }}{% endif %}</span>
+      {% if sparklines.get(a.id) %}<svg class="spark" viewBox="0 0 90 28" aria-hidden="true"><path d="{{ sparklines[a.id] }}"/></svg>{% endif %}
+      <span class="amount {{ 'neg-amount' if last and last[1] < 0 }}">{% if last %}{{ fmt(last[1]) }} €{% else %}<span class="hint">{{ t("accounts.no_balance") }}</span>{% endif %}</span>
+    </button>
+    {% call dialog("dlg-acct-" ~ a.id, a.name) %}
+      <div class="tabs" role="radiogroup">
+        <input type="radio" name="tab-a{{ a.id }}" id="tab-a{{ a.id }}-1" checked>
+        <label for="tab-a{{ a.id }}-1">{{ t("accounts.tab_balance") }}</label>
+        <input type="radio" name="tab-a{{ a.id }}" id="tab-a{{ a.id }}-2">
+        <label for="tab-a{{ a.id }}-2">{{ t("accounts.tab_history") }}</label>
+        <input type="radio" name="tab-a{{ a.id }}" id="tab-a{{ a.id }}-3">
+        <label for="tab-a{{ a.id }}-3">{{ t("accounts.tab_edit") }}</label>
+
+        <form method="post" action="/accounts/{{ a.id }}/balance" class="grid panel panel-1">
+          <p class="hint wide">{{ t("accounts.balance_help") }}</p>
+          <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></label>
+          <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}" required></label>
+          <div class="actions wide">
+            <button>{{ t("action.save") }}</button>
+            <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+          </div>
+        </form>
+
+        <div class="panel panel-2">
+          {% set hist = snapshots.get(a.id, []) %}
+          {% if not hist %}<p class="empty">{{ t("accounts.no_balance") }}</p>{% endif %}
+          <ul class="history">
+            {% for d, v, bid in hist|reverse %}
+            <li>
+              <span class="date">{{ date_label(d) }}</span>
+              <span class="val {{ 'neg' if v < 0 }}">{{ fmt(v) }} €</span>
+              <form method="post" action="/accounts/balances/{{ bid }}/delete" class="inline">
+                <button class="link danger" aria-label="{{ t('entry.delete') }}: {{ date_label(d) }}">×</button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="panel panel-3">
+          <form method="post" action="/accounts/{{ a.id }}" class="grid">
+            <label>{{ t("field.name") }} <input name="name" value="{{ a.name }}" required></label>
+            <label>{{ t("field.kind") }} {{ kind_select(a.kind) }}</label>
+            <label class="check-line wide"><input type="checkbox" name="archived" value="1" {% if a.archived %}checked{% endif %}> {{ t("accounts.archive") }}</label>
+            <p class="hint wide">{{ t("accounts.archive_help") }}</p>
+            <div class="actions wide">
+              <button>{{ t("action.save") }}</button>
+              <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+            </div>
+          </form>
+          <form method="post" action="/accounts/{{ a.id }}/delete" class="actions" hx-confirm="{{ t('accounts.delete_confirm') }}">
+            <button class="danger push">{{ t("entry.delete") }}</button>
+          </form>
+        </div>
+      </div>
+    {% endcall %}
+  </li>
+{% endfor %}
+</ul>
+
+<button type="button" class="fab" data-open="dlg-new-acct" aria-label="{{ t('accounts.new') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{ t("accounts.new") }}</span></button>
+{% call dialog("dlg-new-acct", t("accounts.new")) %}
+  <form method="post" action="/accounts" class="grid">
+    <label>{{ t("field.name") }} <input name="name" required autofocus></label>
+    <label>{{ t("field.kind") }} {{ kind_select() }}</label>
+    <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal"></label>
+    <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}"></label>
+    <p class="hint wide">{{ t("accounts.new_help") }}</p>
+    <div class="actions wide">
+      <button>{{ t("action.add") }}</button>
+      <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
+    </div>
+  </form>
+{% endcall %}
+{% endblock %}

@@ -16,11 +16,12 @@ be right now and at the end of the month.
   by hand), the expected balance now, at month end, and what's left over.
 - **Diagram**: a Sankey per month (income → total → categories → entries,
   plus what's left or missing), from planned or actual amounts.
-- German, English and Chinese UI; works on a phone.
+- **Accounts**: balances per account entered by date, your net worth and
+  its history as a chart; loans count negative, archived accounts drop out.
+- German, English and Chinese UI, light and dark mode; works on a phone.
 - One container, one SQLite file, no outbound network access.
 
-Planned: accounts with balances over time (net worth). Design:
-[docs/design.md](docs/design.md).
+Design: [docs/design.md](docs/design.md).
 
 ## Running it
 

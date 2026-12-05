@@ -55,3 +55,21 @@ def month_label(locale: str, month: str, fmt: str = DEFAULT_MONTH_FORMAT) -> str
         return f"{year}年{MONTH_NAMES['zh'][i]}"
     names = MONTH_ABBR if fmt == "short" else MONTH_NAMES
     return f"{names[locale][i]} {year}"
+
+
+def date_label(locale: str, iso: str, fmt: str = DEFAULT_MONTH_FORMAT) -> str:
+    """A full date in the style of the user's month format."""
+    year, mon, day = iso.split("-")
+    i, d = int(mon) - 1, int(day)
+    if fmt == "iso":
+        return iso
+    if fmt == "dot":
+        return f"{day}.{mon}.{year}"
+    if fmt == "slash":
+        return f"{day}/{mon}/{year}"
+    if locale == "zh":
+        return f"{year}年{int(mon)}月{d}日"
+    names = MONTH_ABBR if fmt == "short" else MONTH_NAMES
+    if locale == "de":
+        return f"{d}. {names['de'][i]} {year}"
+    return f"{d} {names['en'][i]} {year}"

@@ -1,7 +1,7 @@
 import os
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from importlib import resources
 from typing import Annotated
 from urllib.parse import urlencode
@@ -11,9 +11,9 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse,
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import db, sankey, store, theme
+from . import db, networth, sankey, store, theme
 from .domain import KINDS, add_months, current_month, format_amount, is_month, parse_amount, summarize
-from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, month_label, negotiate, translate
+from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
 INTERVALS = (1, 3, 6, 12)
 
@@ -106,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "fmt": lambda cents: format_amount(cents, c.locale),
                 "fmt_input": lambda cents: "" if cents is None else f"{cents / 100:.2f}",
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
+                "date_label": lambda d: date_label(c.locale, d, c.month_format),
                 "month_format": c.month_format,
                 "month_formats": MONTH_FORMATS,
                 "label_as": lambda m, f: month_label(c.locale, m, f),
@@ -386,6 +387,81 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def remove_default(default_id: int, c: C):
         store.delete_default(c.conn, c.uid, default_id)
         return back("/defaults")
+
+    # Accounts
+
+    def iso_day(text: str) -> str:
+        return date.fromisoformat(text.strip()).isoformat()
+
+    @app.get("/accounts", response_class=HTMLResponse)
+    def accounts_view(request: Request, c: C, range: str = "12m"):
+        accts = store.accounts(c.conn, c.uid)
+        snaps = store.balances(c.conn, c.uid)
+        active = {a["id"]: [(d, v) for d, v, _ in snaps.get(a["id"], [])] for a in accts if not a["archived"]}
+        since = None
+        if range == "12m":
+            since = (date.today().replace(day=1) - timedelta(days=365)).isoformat()
+        series = networth.total_series(active, since)
+        today = date.today().isoformat()
+        return render(
+            request, c, "accounts.html",
+            accounts=accts,
+            snapshots=snaps,
+            latest={aid: s[-1] for aid, s in snaps.items()},
+            sparklines={aid: networth.sparkline([(d, v) for d, v, _ in s]) for aid, s in snaps.items()},
+            total=sum(networth.balance_at(s, today) for s in active.values()),
+            change=(series[-1][1] - series[0][1]) if len(series) > 1 else None,
+            change_since=series[0][0] if len(series) > 1 else None,
+            chart=networth.chart(series),
+            range=range if range in ("12m", "all") else "12m",
+            account_kinds=store.ACCOUNT_KINDS,
+            today=today,
+        )
+
+    @app.post("/accounts")
+    def create_account(c: C, name: Annotated[str, Form()] = "", kind: Annotated[str, Form()] = "checking",
+                       amount: Annotated[str, Form()] = "", day: Annotated[str, Form()] = ""):
+        if not name.strip():
+            return back("/accounts", "name")
+        try:
+            cents = amount_or_none(amount)
+            snapshot_day = iso_day(day) if cents is not None else None
+        except ValueError:
+            return back("/accounts", "amount")
+        aid = store.add_account(c.conn, c.uid, name.strip(), kind if kind in store.ACCOUNT_KINDS else "other")
+        if cents is not None:
+            store.set_balance(c.conn, c.uid, aid, snapshot_day, cents)
+        return back("/accounts")
+
+    @app.post("/accounts/{account_id}/balance")
+    def add_balance(account_id: int, c: C, amount: Annotated[str, Form()] = "",
+                    day: Annotated[str, Form()] = ""):
+        try:
+            cents, snapshot_day = parse_amount(amount), iso_day(day)
+        except ValueError:
+            return back("/accounts", "amount")
+        if not store.set_balance(c.conn, c.uid, account_id, snapshot_day, cents):
+            raise HTTPException(404)
+        return back("/accounts")
+
+    @app.post("/accounts/balances/{balance_id}/delete")
+    def delete_balance(balance_id: int, c: C):
+        store.delete_balance(c.conn, c.uid, balance_id)
+        return back("/accounts")
+
+    @app.post("/accounts/{account_id}")
+    def edit_account(account_id: int, c: C, name: Annotated[str, Form()] = "",
+                     kind: Annotated[str, Form()] = "", archived: Annotated[str, Form()] = ""):
+        if not name.strip():
+            return back("/accounts", "name")
+        store.update_account(c.conn, c.uid, account_id, name=name.strip(),
+                             kind=kind if kind in store.ACCOUNT_KINDS else "other", archived=1 if archived else 0)
+        return back("/accounts")
+
+    @app.post("/accounts/{account_id}/delete")
+    def remove_account(account_id: int, c: C):
+        store.delete_account(c.conn, c.uid, account_id)
+        return back("/accounts")
 
     # Settings
 

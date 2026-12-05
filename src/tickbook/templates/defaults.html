@@ -60,7 +60,7 @@
         <input type="radio" name="tab-{{ d.id }}" id="tab-{{ d.id }}-correct">
         <label for="tab-{{ d.id }}-correct">{{ t("defaults.tab_correct") }}</label>
 
-        <form method="post" action="/defaults/{{ d.id }}/change" class="grid panel panel-change">
+        <form method="post" action="/defaults/{{ d.id }}/change" class="grid panel panel-1">
           <p class="hint wide">{{ t("defaults.change_from_help") }}</p>
           <label>{{ t("field.valid_from") }} <input name="from_month" type="month" value="{{ this_month if this_month > d.valid_from else d.valid_from }}" required></label>
           {{ default_fields(d, month_fields=False) }}
@@ -70,7 +70,7 @@
           </div>
         </form>
 
-        <form method="post" action="/defaults/{{ d.id }}/end" class="grid panel panel-end">
+        <form method="post" action="/defaults/{{ d.id }}/end" class="grid panel panel-2">
           <p class="hint wide">{{ t("defaults.end_help") }}</p>
           <label>{{ t("defaults.end") }} <input name="until" type="month" value="{{ d.valid_until or '' }}"></label>
           <div class="actions wide">
@@ -79,7 +79,7 @@
           </div>
         </form>
 
-        <div class="panel panel-correct">
+        <div class="panel panel-3">
           <form method="post" action="/defaults/{{ d.id }}/correct" class="grid">
             <p class="hint wide">{{ t("defaults.correct_help") }}</p>
             {{ default_fields(d) }}

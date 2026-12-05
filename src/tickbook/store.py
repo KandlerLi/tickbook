@@ -244,3 +244,72 @@ def delete_extra_entry(conn, user_id: int, month: str, key: str) -> None:
             "AND default_id IS NULL",
             (int(key[1:]), user_id, month),
         )
+
+
+# Accounts
+
+ACCOUNT_KINDS = ("checking", "savings", "depot", "pension", "cash", "loan", "other")
+
+
+def accounts(conn, user_id: int) -> list[sqlite3.Row]:
+    return conn.execute(
+        "SELECT * FROM accounts WHERE user_id = ? ORDER BY archived, sort, name COLLATE NOCASE",
+        (user_id,),
+    ).fetchall()
+
+
+def own_account(conn, user_id: int, account_id: int) -> bool:
+    return conn.execute(
+        "SELECT 1 FROM accounts WHERE id = ? AND user_id = ?", (account_id, user_id)
+    ).fetchone() is not None
+
+
+def add_account(conn, user_id: int, name: str, kind: str) -> int:
+    return conn.execute(
+        "INSERT INTO accounts (user_id, name, kind) VALUES (?, ?, ?)", (user_id, name, kind)
+    ).lastrowid
+
+
+def update_account(conn, user_id: int, account_id: int, **fields) -> None:
+    cols = [f for f in ("name", "kind", "archived") if f in fields]
+    conn.execute(
+        f"UPDATE accounts SET {', '.join(f'{c} = ?' for c in cols)} WHERE id = ? AND user_id = ?",
+        (*(fields[c] for c in cols), account_id, user_id),
+    )
+
+
+def delete_account(conn, user_id: int, account_id: int) -> None:
+    conn.execute("DELETE FROM accounts WHERE id = ? AND user_id = ?", (account_id, user_id))
+
+
+def balances(conn, user_id: int) -> dict[int, list[tuple[str, int, int]]]:
+    """account id -> [(date, amount, snapshot id)] sorted by date."""
+    rows = conn.execute(
+        "SELECT b.id, b.account_id, b.date, b.amount FROM account_balances b "
+        "JOIN accounts a ON a.id = b.account_id WHERE a.user_id = ? ORDER BY b.date, b.id",
+        (user_id,),
+    ).fetchall()
+    out: dict[int, list[tuple[str, int, int]]] = {}
+    for r in rows:
+        out.setdefault(r["account_id"], []).append((r["date"], r["amount"], r["id"]))
+    return out
+
+
+def set_balance(conn, user_id: int, account_id: int, day: str, amount: int) -> bool:
+    """One snapshot per account and day: a second entry for the same day replaces it."""
+    if not own_account(conn, user_id, account_id):
+        return False
+    conn.execute("DELETE FROM account_balances WHERE account_id = ? AND date = ?", (account_id, day))
+    conn.execute(
+        "INSERT INTO account_balances (account_id, date, amount) VALUES (?, ?, ?)",
+        (account_id, day, amount),
+    )
+    return True
+
+
+def delete_balance(conn, user_id: int, balance_id: int) -> None:
+    conn.execute(
+        "DELETE FROM account_balances WHERE id = ? AND account_id IN "
+        "(SELECT id FROM accounts WHERE user_id = ?)",
+        (balance_id, user_id),
+    )

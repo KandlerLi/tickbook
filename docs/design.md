@@ -142,7 +142,10 @@ SQL migration files applied in order on startup.
   "change from month", end, correct.
 - **Sankey** (`/m/2026-12/sankey`): income → total → categories → entries,
   remainder as "Free"; toggle planned/actual.
-- **Accounts**: balances, add snapshot, net-worth chart.
+- **Accounts** (`/accounts`): net worth now and its change over the shown
+  range (12 months or all), a net-worth chart, accounts with latest balance
+  and a sparkline; a dialog per account to enter a balance (one per day),
+  see and delete its history, rename, change the kind or archive it.
 - **Settings**: language, categories.
 
 ## Architecture
