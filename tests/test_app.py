@@ -196,6 +196,20 @@ def test_sankey_page(client):
     assert "Nothing to show" in page(client, "/m/2026-12/sankey?source=actual")
 
 
+
+def test_number_format_follows_the_language_unless_set(client):
+    add_default(client, name="Rent", amount="1170.50")
+    html = page(client, "/m/2026-12")
+    assert "1,170.50 €" in html and 'value="1170.50"' in html
+    post(client, "/settings/locale", {"locale": "de"})
+    html = page(client, "/m/2026-12")
+    assert "1.170,50 €" in html and 'value="1170,50"' in html
+    post(client, "/settings/number-format", {"number_format": "point"})
+    assert "1,170.50 €" in page(client, "/m/2026-12")
+    post(client, "/settings/number-format", {"number_format": ""})
+    assert "1.170,50 €" in page(client, "/m/2026-12")
+
+
 def test_accounts_flow(client):
     post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "1.500,00", "day": "2026-11-01"})
     post(client, "/accounts", {"name": "Depot", "kind": "depot", "amount": "", "day": ""})

@@ -3,7 +3,8 @@ from datetime import date
 import pytest
 
 from tickbook.domain import (
-    Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, parse_amount, summarize,
+    Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, format_amount_input,
+    parse_amount, summarize,
 )
 
 
@@ -112,8 +113,10 @@ def test_parse_amount_rejects(text):
 
 
 def test_format_amount():
-    assert format_amount(117050, "de") == "1.170,50"
-    assert format_amount(-2358, "en") == "−23.58"
+    assert format_amount(117050) == "1.170,50"
+    assert format_amount(-2358, comma=False) == "−23.58"
+    assert format_amount_input(117050, comma=True) == "1170,50"
+    assert format_amount_input(117050) == "1170.50" and format_amount_input(None) == ""
 
 
 def test_month_order_goes_first_then_defaults_order():
@@ -128,6 +131,8 @@ def test_month_order_goes_first_then_defaults_order():
 
 def test_format_percent():
     from tickbook.domain import format_percent
-    assert format_percent(117000, 378592, "de") == "30,9 %"
-    assert format_percent(1, 3, "en") == "33.3%"
-    assert format_percent(5, 0, "zh") == "0.0%"
+    assert format_percent(117000, 378592) == "30,9 %"
+    assert format_percent(1, 3, comma=False, spaced=False) == "33.3%"
+    assert format_percent(1, 3, comma=True, spaced=False) == "33,3%"
+    assert format_percent(5, 0, comma=False, spaced=False) == "0.0%"
+

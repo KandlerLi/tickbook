@@ -17,8 +17,8 @@ from starlette.routing import Route
 
 from . import db, mcp_server, networth, oauth, sankey, store, theme, tokens
 from .domain import (
-    INTERVALS, KINDS, add_months, current_month, days_overdue, format_amount, format_percent, is_month,
-    parse_amount, summarize,
+    INTERVALS, KINDS, NUMBER_FORMATS, add_months, current_month, days_overdue, format_amount, format_amount_input,
+    format_percent, is_month, parse_amount, summarize,
 )
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
@@ -57,6 +57,12 @@ class Ctx:
         fmt = self.user["month_format"]
         return fmt if fmt in MONTH_FORMATS else DEFAULT_MONTH_FORMAT
 
+    @property
+    def comma(self) -> bool:
+        """Whether amounts use a decimal comma: the user's number format, else their language's."""
+        fmt = self.user["number_format"]
+        return fmt == "comma" if fmt in NUMBER_FORMATS else self.locale == "de"
+
     def t(self, key: str, **kw) -> str:
         return translate(self.locale, key, **kw)
 
@@ -76,11 +82,6 @@ SECURITY_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "same-origin",
 }
-
-
-def fmt_cents(cents: int | None) -> str:
-    """An amount as a form field takes it back: "81.40"."""
-    return "" if cents is None else f"{cents / 100:.2f}"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -134,9 +135,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             template,
             {
                 "t": c.t,
-                "fmt": lambda cents: format_amount(cents, c.locale),
-                "pct": lambda part, whole: format_percent(part, whole, c.locale),
-                "fmt_input": fmt_cents,
+                "fmt": lambda cents: format_amount(cents, c.comma),
+                "pct": lambda part, whole: format_percent(part, whole, c.comma, c.locale == "de"),
+                "fmt_input": lambda cents: format_amount_input(cents, c.comma),
+                "number_format": c.user["number_format"] if c.user["number_format"] in NUMBER_FORMATS else "",
+                "number_formats": NUMBER_FORMATS,
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
                 "date_label": lambda d: date_label(c.locale, d, c.month_format),
                 "month_format": c.month_format,
@@ -261,7 +264,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404)
         if entry.booked:
             store.update_entry(c.conn, c.uid, month, key, booked=0, booked_amount=None, booked_on=None)
-            undone = {"amount": fmt_cents(entry.booked_amount), "on": entry.booked_on or ""}
+            undone = {"amount": format_amount_input(entry.booked_amount), "on": entry.booked_on or ""}
             return back(f"/m/{month}#{key}", undo="unticked", key=key, **undone)
         try:
             amount = amount_or_none(booked_amount)
@@ -666,6 +669,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/settings/month-format")
     def set_month_format(c: C, month_format: Annotated[str, Form()] = ""):
         store.set_month_format(c.conn, c.uid, month_format if month_format in MONTH_FORMATS else None)
+        return back("/settings")
+
+    @app.post("/settings/number-format")
+    def set_number_format(c: C, number_format: Annotated[str, Form()] = ""):
+        store.set_number_format(c.conn, c.uid, number_format if number_format in NUMBER_FORMATS else None)
         return back("/settings")
 
     @app.post("/settings/categories")
