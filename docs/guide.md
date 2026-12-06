@@ -117,7 +117,7 @@ expired defaults are hidden until you ask for them.
 
 On the month page, switch from **List** to **Diagram**. The Sankey diagram
 flows from your income through the total to your categories and the
-entries in them, with each part in euros and as a share of the total.
+entries in them, with each part in your currency and as a share of the total.
 
 - **Planned** shows the whole month with planned amounts.
 - **Actual** shows only what you've ticked off, with actual amounts.
