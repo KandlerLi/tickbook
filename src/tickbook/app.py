@@ -1,3 +1,4 @@
+import base64
 import contextlib
 import json
 import os
@@ -100,6 +101,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.mount("/static", StaticFiles(directory=str(resources.files("tickbook") / "static")), name="static")
     templates = Jinja2Templates(directory=str(resources.files("tickbook") / "templates"))
     templates.env.globals["version"] = metadata.version("tickbook")
+    # Inline: iOS fetches the home screen icon without the forward-auth cookie, so a URL gets the login redirect.
+    icon = (resources.files("tickbook") / "static" / "apple-touch-icon.png").read_bytes()
+    templates.env.globals["touch_icon"] = "data:image/png;base64," + base64.b64encode(icon).decode()
 
     @app.middleware("http")
     async def guard(request: Request, call_next):
