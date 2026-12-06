@@ -84,10 +84,10 @@ touched by them.
 
 | Card | Meaning |
 | --- | --- |
+| **Start balance** | carried over from last month, or *set by hand* (tap the card to change it). |
 | **Balance now** | start balance plus everything ticked off. Compare it with your bank account: if they match, you're on track. |
 | **End of month** | balance now plus everything still open, with planned amounts. "7 open" says how many entries haven't been ticked yet. |
-| **Free** | the month's income minus its expenses: what's left to spend or save. |
-| **Start balance** | carried over from last month, or *set by hand*. |
+| **Free** | the month's income minus its expenses: what's left to spend or save. Ticked entries count with their actual amounts, open ones with planned. |
 
 If *Balance now* and your bank don't match, something happened that isn't
 in tickbook yet: a forgotten one-off, or an amount that differed. When the
