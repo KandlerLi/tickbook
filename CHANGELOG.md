@@ -8,6 +8,8 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-06
+
 ### Added
 
 - Amount fields group thousands as you type (1.170,50 or 1,170.50, following
@@ -202,7 +204,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/KandlerLi/tickbook/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/KandlerLi/tickbook/compare/v1.7.2...v1.8.0
 [1.7.2]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...v1.7.2
