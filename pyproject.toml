@@ -3,7 +3,7 @@ name = "tickbook"
 version = "1.9.0"
 description = "Self-hosted household budget book: plan the month, tick entries off as they hit the account."
 readme = "README.md"
-license = "AGPL-3.0-only"
+license = "PolyForm-Noncommercial-1.0.0"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.165.1",
