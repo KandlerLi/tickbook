@@ -54,7 +54,7 @@ A default is a recurring planned entry:
 | `valid_from` | first month (`YYYY-MM`) it applies to |
 | `valid_until` | last month it applies to; empty means open-ended |
 | `interval_months` | 1 = monthly, 3 = quarterly, 6 = half-yearly, 12 = yearly |
-| `day` | optional day of month, informational |
+| `day` | optional day of month the entry is due; open entries past it show as overdue |
 | `sort` | position, set by dragging on the defaults page |
 
 A default occurs in month `m` when `valid_from <= m <= valid_until` and

@@ -1,7 +1,9 @@
+from datetime import date
+
 import pytest
 
 from tickbook.domain import (
-    Default, Override, add_months, entries_for_month, format_amount, parse_amount, summarize,
+    Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, parse_amount, summarize,
 )
 
 
@@ -78,6 +80,21 @@ def test_summary_balance_now_and_end():
     assert s.balance_end == s.balance_now - 25000
     assert s.free == 357792 - 117000 - 25000
     assert s.open_count == 1
+
+
+@pytest.mark.parametrize("month, day, booked, today, expected", [
+    ("2026-12", 1, False, date(2026, 12, 3), 2),
+    ("2026-12", 3, False, date(2026, 12, 3), 0),   # due today is not overdue yet
+    ("2026-12", 28, False, date(2026, 12, 3), 0),
+    ("2026-12", 1, True, date(2026, 12, 3), 0),
+    ("2026-12", None, False, date(2027, 1, 15), 0),
+    ("2026-11", 31, False, date(2026, 12, 2), 2),  # the 31st in November is the 30th
+    ("2026-11", 30, False, date(2027, 1, 1), 32),  # a past month stays overdue
+])
+def test_days_overdue(month, day, booked, today, expected):
+    e = Entry(key="d1", default_id=1, name="Rent", kind="expense", category_id=None,
+              amount=1000, booked=booked, day=day)
+    assert days_overdue(e, month, today) == expected
 
 
 @pytest.mark.parametrize("text,cents", [

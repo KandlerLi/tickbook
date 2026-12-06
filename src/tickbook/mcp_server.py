@@ -14,7 +14,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from . import networth, store, tokens
-from .domain import INTERVALS, KINDS, current_month, is_month, summarize
+from .domain import INTERVALS, KINDS, current_month, days_overdue, is_month, summarize
 
 INSTRUCTIONS = """\
 tickbook is a household budget book. Each month is filled from recurring defaults; entries are
@@ -131,6 +131,7 @@ def get_month(conn, uid, args):
     start, start_set = store.start_balance(conn, uid, month)
     s = summarize(entries, start)
     names = category_names(conn, uid)
+    today = date.today()
     return {
         "month": month,
         "start_balance": money(s.start_balance),
@@ -154,6 +155,7 @@ def get_month(conn, uid, args):
                 "removed": e.removed,
                 "one_off": e.default_id is None,
                 "day": e.day,
+                "days_overdue": days_overdue(e, month, today),
                 "note": e.note,
             }
             for e in entries
@@ -435,11 +437,12 @@ DEFAULT_PROPS = {
     "valid_until": {"type": ["string", "null"], "description": "Last month, YYYY-MM; null for open-ended"},
     "interval_months": INTERVAL,
     "day": {"type": ["integer", "null"], "minimum": 1, "maximum": 31,
-            "description": "Usual day of the month, informational"},
+            "description": "Day of the month the entry is due; an open entry past it counts as overdue"},
 }
 
 TOOLS = [
-    Tool("get_month", "A month's balance (start, now, end of month, free) and all its entries, booked or open.",
+    Tool("get_month", "A month's balance (start, now, end of month, free) and all its entries, booked or open; "
+         "days_overdue says how long an open entry is past its due day.",
          "month", "read", {"month": MONTH | {"description": "YYYY-MM, default the current month"}}, (), get_month),
     Tool("get_month_flows", "Where a month's money goes: income, expenses per category with their share of income, "
          "and what is left over. planned uses all entries, actual only booked ones.",

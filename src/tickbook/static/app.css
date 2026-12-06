@@ -190,6 +190,7 @@ body.sorting { user-select: none; cursor: grabbing; }
 .amount.income, h2 .sum.income { color: var(--income); }
 .tag { font-size: .7rem; color: var(--accent-2); border: 1px solid currentColor; border-radius: 999px; padding: 0 .4rem; }
 .tag.muted { color: var(--muted); }
+.overdue { font-size: .8rem; color: var(--danger); white-space: nowrap; }
 
 /* Forms */
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .6rem; margin: .8rem 0 .3rem; }

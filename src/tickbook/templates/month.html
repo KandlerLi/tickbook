@@ -19,7 +19,7 @@
   <div class="stat">
     <span class="label">{{ t("summary.end") }}</span>
     <span class="value {% if summary.balance_end < 0 %}neg{% endif %}">{{ fmt(summary.balance_end) }} €</span>
-    <span class="hint">{{ t("summary.open", n=summary.open_count) }}</span>
+    <span class="hint">{{ t("summary.open", n=summary.open_count) }}{% if overdue %} · <span class="neg">{{ t("summary.overdue", n=overdue|length) }}</span>{% endif %}</span>
   </div>
   <div class="stat">
     <span class="label">{{ t("summary.free") }}</span>
@@ -61,7 +61,7 @@
             <button class="check" aria-pressed="{{ 'true' if e.booked else 'false' }}" aria-label="{{ t('entry.untick') if e.booked else t('entry.tick') }}: {{ e.name }}">{% if e.booked %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{% endif %}</button>
           </form>
           <button type="button" class="row" data-open="dlg-{{ e.key }}">
-            <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}</span>
+            <span class="name">{{ e.name }}{% if not e.default_id %} <span class="tag">{{ t("entry.extra") }}</span>{% endif %}{% if e.key in overdue %} <span class="overdue">{{ t("entry.overdue_one") if overdue[e.key] == 1 else t("entry.overdue", n=overdue[e.key]) }}</span>{% endif %}</span>
             {% if e.category_id in category_names %}<span class="cat"><span class="dot c-{{ e.category_id }}"></span>{{ category_names[e.category_id] }}</span>{% endif %}
             <span class="amount {{ e.kind }}">
               {{ "+" if e.kind == "income" else "−" }}{{ fmt(e.effective_amount) }} €
