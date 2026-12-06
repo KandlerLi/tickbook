@@ -138,6 +138,8 @@
  "settings.accent": "Primärfarbe",
  "settings.appearance": "Darstellung",
  "settings.categories": "Kategorien",
+ "settings.currency": "Währung",
+ "settings.currency_help": "Nur das Symbol neben den Beträgen; umgerechnet wird nichts.",
  "settings.month_format": "Monatsformat",
  "settings.number_format": "Zahlenformat",
  "settings.save_failed": "Speichern fehlgeschlagen",

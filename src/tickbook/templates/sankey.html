@@ -18,20 +18,20 @@
   <svg class="sankey" viewBox="0 0 {{ diagram.width }} {{ diagram.height }}" role="img" aria-label="{{ t('month.sankey') }} {{ month_label(month) }}">
     <g class="links">
       {% for l in diagram.links %}
-      <path d="{{ l.path }}" class="link {{ l.css }}"><title>{{ l.title }}: {{ fmt(l.value) }} € ({{ pct(l.value, diagram.total) }})</title></path>
+      <path d="{{ l.path }}" class="link {{ l.css }}"><title>{{ l.title }}: {{ money(l.value) }} ({{ pct(l.value, diagram.total) }})</title></path>
       {% endfor %}
     </g>
     <g class="nodes">
       {% for n in diagram.nodes %}
       <g class="node {{ n.css }}">
-        <rect x="{{ n.x }}" y="{{ n.y | round(1) }}" width="14" height="{{ n.h | round(1) }}" rx="3"><title>{{ n.label }}: {{ fmt(n.value) }} € ({{ pct(n.value, diagram.total) }})</title></rect>
+        <rect x="{{ n.x }}" y="{{ n.y | round(1) }}" width="14" height="{{ n.h | round(1) }}" rx="3"><title>{{ n.label }}: {{ money(n.value) }} ({{ pct(n.value, diagram.total) }})</title></rect>
         {% set cy = n.y + n.h / 2 %}
         {% if n.column == 0 %}
-          <text x="{{ n.x - 8 }}" y="{{ cy | round(1) }}" text-anchor="end"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x - 8 }}" dy="1.15em">{{ fmt(n.value) }} € · <tspan class="pct">{{ pct(n.value, diagram.total) }}</tspan></tspan></text>
+          <text x="{{ n.x - 8 }}" y="{{ cy | round(1) }}" text-anchor="end"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x - 8 }}" dy="1.15em">{{ money(n.value) }} · <tspan class="pct">{{ pct(n.value, diagram.total) }}</tspan></tspan></text>
         {% elif n.column == 1 %}
-          <text x="{{ n.x + 7 }}" y="{{ (n.y - 26) | round(1) }}" text-anchor="middle"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x + 7 }}" dy="1.15em">{{ fmt(n.value) }} €</tspan></text>
+          <text x="{{ n.x + 7 }}" y="{{ (n.y - 26) | round(1) }}" text-anchor="middle"><tspan class="lbl">{{ n.label }}</tspan><tspan class="amt" x="{{ n.x + 7 }}" dy="1.15em">{{ money(n.value) }}</tspan></text>
         {% else %}
-          <text x="{{ n.x + 22 }}" y="{{ cy | round(1) }}" dominant-baseline="middle"><tspan class="lbl">{{ n.label }}</tspan> <tspan class="amt">{{ fmt(n.value) }} € · <tspan class="pct">{{ pct(n.value, diagram.total) }}</tspan></tspan></text>
+          <text x="{{ n.x + 22 }}" y="{{ cy | round(1) }}" dominant-baseline="middle"><tspan class="lbl">{{ n.label }}</tspan> <tspan class="amt">{{ money(n.value) }} · <tspan class="pct">{{ pct(n.value, diagram.total) }}</tspan></tspan></text>
         {% endif %}
       </g>
       {% endfor %}

@@ -8,6 +8,11 @@ from datetime import date
 KINDS = ("income", "expense")
 # 1.234,56 and 1,234.56; a user without a choice gets their language's.
 NUMBER_FORMATS = ("comma", "point")
+# Shown next to amounts only: tickbook never converts between them.
+CURRENCIES = {"EUR": "€", "USD": "$", "GBP": "£", "CHF": "CHF", "CNY": "¥", "SEK": "kr", "NOK": "kr",
+              "DKK": "kr", "PLN": "zł", "CZK": "Kč"}
+DEFAULT_CURRENCY = "EUR"
+NBSP = "\u00a0"
 INTERVALS = (1, 3, 6, 12)
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
@@ -195,7 +200,9 @@ def summarize(entries: list[Entry], start_balance: int) -> Summary:
 
 def parse_amount(text: str) -> int:
     """'1.170,50', '1170.5', '1,170.50' or '23' to cents; raises ValueError."""
-    s = text.strip().replace(" ", "").replace("€", "").replace("'", "")
+    s = text.strip().replace(" ", "").replace("'", "")
+    for symbol in sorted({*CURRENCIES, *CURRENCIES.values()}, key=len, reverse=True):
+        s = s.replace(symbol, "")
     if not s:
         raise ValueError("empty amount")
     negative = s.startswith("-")
@@ -235,6 +242,18 @@ def format_amount(cents: int, comma: bool = True) -> str:
     if comma:
         return f"{sign}{grouped.replace(',', '.')},{frac:02d}"
     return f"{sign}{grouped}.{frac:02d}"
+
+
+def format_money(cents: int, comma: bool = True, currency: str = DEFAULT_CURRENCY, whole: bool = False) -> str:
+    """An amount with its currency: after it with a decimal comma (1.170,50 €), before it otherwise (€1,170.50)."""
+    symbol = CURRENCIES.get(currency, CURRENCIES[DEFAULT_CURRENCY])
+    text = format_amount(abs(cents), comma)
+    if whole:
+        text = text[:-3]
+    sign = "−" if cents < 0 else ""
+    if comma:
+        return f"{sign}{text}{NBSP}{symbol}"
+    return f"{sign}{symbol}{NBSP if symbol[-1].isalpha() else ''}{text}"
 
 
 def format_amount_input(cents: int | None, comma: bool = False) -> str:

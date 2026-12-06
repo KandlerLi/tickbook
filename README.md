@@ -52,7 +52,8 @@ takes a couple of minutes a week.
   and power arrived, power was 81.40". Fine-grained permissions decide what
   it may do.
 - 🎨 **Make it yours**: light, dark or system theme, an accent colour,
-  colours per category, and the number and month format you prefer.
+  colours per category, your currency, and the number and month format you
+  prefer.
 - 🌍 **English, German and Chinese.**
 - 📱 **Works on your phone** as well as on the desktop, and goes on the home
   screen as an app (Share → Add to Home Screen).

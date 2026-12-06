@@ -215,6 +215,13 @@ input, select, button {
 /* Below 16px iOS zooms in on focus; labels around fields are smaller and would pass that on. */
 input, select { font-size: max(1rem, 16px); }
 .grid input, .grid select { width: 100%; min-width: 0; }
+/* Currency symbol inside an amount field. */
+.unit { position: relative; display: flex; }
+.unit input { flex: 1; padding-right: 2.8rem; }
+.unit::after {
+  content: attr(data-unit); position: absolute; right: .7rem; top: 50%; transform: translateY(-50%);
+  color: var(--muted); font-size: 1rem; pointer-events: none;
+}
 input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
 button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: pointer; font-weight: 600; }
 button.secondary { background: transparent; color: var(--accent); }

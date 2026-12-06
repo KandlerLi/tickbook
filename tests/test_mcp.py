@@ -156,6 +156,7 @@ def test_month_booking_flow(client):
     call(client, secret, "add_default", name="Power", kind="expense", amount="74", valid_from="2026-01",
          category="housing")
     month = call(client, secret, "get_month", month="2026-03")
+    assert month["currency"] == "EUR"
     power = next(e for e in month["entries"] if e["name"] == "Power")
     assert power["category"] == "Housing" and power["planned"] == "74.00" and not power["booked"]
     assert power["days_overdue"] == 0
