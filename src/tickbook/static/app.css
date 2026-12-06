@@ -21,6 +21,8 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
+/* No double-tap zoom: it should feel like an app on a phone. */
+html { touch-action: manipulation; }
 
 body {
   margin: 0;
@@ -210,6 +212,9 @@ input, select, button {
   border: 1px solid var(--line); border-radius: 8px;
   padding: .45rem .6rem; min-height: 2.4rem; max-width: 100%;
 }
+/* Below 16px iOS zooms in on focus; labels around fields are smaller and would pass that on. */
+input, select { font-size: max(1rem, 16px); }
+.grid input, .grid select { width: 100%; min-width: 0; }
 input:focus, select:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 1px; }
 button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); cursor: pointer; font-weight: 600; }
 button.secondary { background: transparent; color: var(--accent); }
