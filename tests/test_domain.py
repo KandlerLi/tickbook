@@ -4,7 +4,7 @@ import pytest
 
 from tickbook.domain import (
     Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, format_amount_input,
-    format_date_input, parse_amount, parse_date, summarize,
+    parse_amount, summarize,
 )
 
 
@@ -136,22 +136,3 @@ def test_format_percent():
     assert format_percent(1, 3, comma=True, spaced=False) == "33,3%"
     assert format_percent(5, 0, comma=False, spaced=False) == "0.0%"
 
-
-@pytest.mark.parametrize("text, iso", [
-    ("2026-12-06", "2026-12-06"), ("6.12.2026", "2026-12-06"), ("06.12.26", "2026-12-06"),
-    ("06/12/2026", "2026-12-06"), (" 1/2/2027 ", "2027-02-01"),
-])
-def test_parse_date_reads_iso_or_day_first(text, iso):
-    assert parse_date(text) == iso
-
-
-@pytest.mark.parametrize("text", ["", "31.02.2026", "12-06-2026", "6.12", "2026/12/06"])
-def test_parse_date_rejects(text):
-    with pytest.raises(ValueError):
-        parse_date(text)
-
-
-def test_format_date_input():
-    assert format_date_input("2026-12-06", "dot") == "06.12.2026"
-    assert format_date_input("2026-12-06", "slash") == "06/12/2026"
-    assert format_date_input("2026-12-06", "iso") == "2026-12-06"

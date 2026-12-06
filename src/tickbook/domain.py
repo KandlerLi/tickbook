@@ -8,7 +8,6 @@ from datetime import date
 KINDS = ("income", "expense")
 # 1.234,56 and 1,234.56; a user without a choice gets their language's.
 NUMBER_FORMATS = ("comma", "point")
-DATE_INPUT_FORMATS = {"iso": "%Y-%m-%d", "dot": "%d.%m.%Y", "slash": "%d/%m/%Y"}
 INTERVALS = (1, 3, 6, 12)
 _MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
@@ -219,23 +218,6 @@ def parse_amount(text: str) -> int:
         raise ValueError(f"invalid amount: {text!r}")
     cents = int(whole or "0") * 100 + int((frac + "00")[:2])
     return -cents if negative else cents
-
-
-def parse_date(text: str) -> str:
-    """'2026-12-06', '6.12.2026' or '06/12/26' (day first) to ISO; raises ValueError."""
-    s = text.strip()
-    if m := re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", s):
-        year, mon, day = m.groups()
-    elif m := re.fullmatch(r"(\d{1,2})[./](\d{1,2})[./](\d{4}|\d{2})", s):
-        day, mon, year = m.groups()
-    else:
-        raise ValueError(f"invalid date: {text!r}")
-    y = int(year)
-    return date(y + 2000 if y < 100 else y, int(mon), int(day)).isoformat()
-
-
-def format_date_input(iso: str, style: str) -> str:
-    return date.fromisoformat(iso).strftime(DATE_INPUT_FORMATS[style])
 
 
 def format_percent(part: int, whole: int, comma: bool = True, spaced: bool = True) -> str:

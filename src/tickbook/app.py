@@ -17,8 +17,8 @@ from starlette.routing import Route
 
 from . import db, mcp_server, networth, oauth, sankey, store, theme, tokens
 from .domain import (
-    DATE_INPUT_FORMATS, INTERVALS, KINDS, NUMBER_FORMATS, add_months, current_month, days_overdue, format_amount,
-    format_amount_input, format_date_input, format_percent, is_month, parse_amount, parse_date, summarize,
+    INTERVALS, KINDS, NUMBER_FORMATS, add_months, current_month, days_overdue, format_amount, format_amount_input,
+    format_percent, is_month, parse_amount, summarize,
 )
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
@@ -62,13 +62,6 @@ class Ctx:
         """Whether amounts use a decimal comma: the user's number format, else their language's."""
         fmt = self.user["number_format"]
         return fmt == "comma" if fmt in NUMBER_FORMATS else self.locale == "de"
-
-    @property
-    def date_input_style(self) -> str:
-        """How date fields are written: the numeric month format, else German dots or ISO."""
-        if self.month_format in DATE_INPUT_FORMATS:
-            return self.month_format
-        return "dot" if self.locale == "de" else "iso"
 
     def t(self, key: str, **kw) -> str:
         return translate(self.locale, key, **kw)
@@ -145,7 +138,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "fmt": lambda cents: format_amount(cents, c.comma),
                 "pct": lambda part, whole: format_percent(part, whole, c.comma, c.locale == "de"),
                 "fmt_input": lambda cents: format_amount_input(cents, c.comma),
-                "date_input": lambda iso: format_date_input(iso, c.date_input_style),
                 "number_format": c.user["number_format"] if c.user["number_format"] in NUMBER_FORMATS else "",
                 "number_formats": NUMBER_FORMATS,
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
@@ -449,7 +441,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Accounts
 
     def iso_day(text: str) -> str:
-        return parse_date(text)
+        return date.fromisoformat(text.strip()).isoformat()
 
     @app.get("/accounts", response_class=HTMLResponse)
     def accounts_view(request: Request, c: C, range: str = "12m"):

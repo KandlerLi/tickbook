@@ -3,8 +3,6 @@ import hashlib
 import secrets
 from datetime import date, timedelta
 
-from .domain import parse_date
-
 # Per area, the access levels from lowest to highest; a level includes the ones before it.
 AREAS: dict[str, tuple[str, ...]] = {
     "month": ("none", "read", "book", "write"),
@@ -39,7 +37,7 @@ def expiry_from(choice: str, custom: str, today: date | None = None) -> str | No
     if choice == "none":
         return None
     if choice == "custom":
-        day = date.fromisoformat(parse_date(custom))
+        day = date.fromisoformat(custom.strip())
         if day <= today:
             raise ValueError("expiry in the past")
         return day.isoformat()

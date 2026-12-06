@@ -21,10 +21,8 @@ own. Five to ten categories are plenty; you can add more any time.
 
 While you're there, pick your language, the number format (1.234,56 or
 1,234.56, by default the language's), the month format, light or dark mode
-and an accent colour. Date fields follow the month format: 06.12.2026,
-06/12/2026 or 2026-12-06 (for the long and short formats, German writes
-dots and the other languages ISO); you can type any of the three, day
-first.
+and an accent colour. Date fields use your browser's date picker, so their
+format follows the language your browser or phone runs in.
 
 ## 2️⃣ Add your defaults
 
