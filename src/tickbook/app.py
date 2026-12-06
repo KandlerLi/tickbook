@@ -187,7 +187,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         check_month(month)
         entries = store.month_entries(c.conn, c.uid, month)
         start, start_set = store.start_balance(c.conn, c.uid, month)
-        groups = {k: [e for e in entries if e.kind == k] for k in KINDS}
+        # A deleted one-off is only marked removed, so its undo can restore it; the list hides it.
+        groups = {k: [e for e in entries if e.kind == k and not (e.removed and e.default_id is None)]
+                  for k in KINDS}
         overdue = {e.key: n for e in entries if (n := days_overdue(e, month, date.today()))}
         return render(
             request, c, "month.html",
@@ -211,7 +213,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         entry = next((e for e in entries if e.key == key), None)
         state = {"ticked": entry and entry.booked and not entry.removed,
                  "unticked": entry and not entry.booked and not entry.removed,
-                 "removed": entry and entry.removed}
+                 "removed": entry and entry.removed,
+                 "deleted": entry and entry.removed}
         if not state.get(action):
             return None
         return {"action": action, "entry": entry, "amount": q.get("amount", ""), "on": q.get("on", "")}
@@ -296,11 +299,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/m/{month}/e/{key}/remove")
     def remove_entry(month: str, key: str, c: C):
         check_month(month)
-        if key.startswith("e"):
-            store.delete_extra_entry(c.conn, c.uid, month, key)
-            return back(f"/m/{month}")
         if not store.update_entry(c.conn, c.uid, month, key, removed=1):
             raise HTTPException(404)
+        if key.startswith("e"):
+            return back(f"/m/{month}", undo="deleted", key=key)
         return back(f"/m/{month}#{key}", undo="removed", key=key)
 
     @app.post("/m/{month}/e/{key}/restore")

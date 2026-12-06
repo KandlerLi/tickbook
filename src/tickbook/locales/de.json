@@ -198,6 +198,7 @@
  "tokens.tab_revoke": "Widerrufen",
  "tokens.title": "API-Tokens",
  "undo.action": "Rückgängig",
+ "undo.deleted": "{name} gelöscht",
  "undo.removed": "{name} für diesen Monat entfernt",
  "undo.ticked": "{name} abgehakt",
  "undo.unticked": "{name} nicht mehr abgehakt"

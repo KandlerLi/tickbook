@@ -90,8 +90,14 @@ def test_extra_entry_and_remove(client):
     post(client, "/m/2026-11/entries", {"name": "Gas back-payment", "amount": "169,31", "kind": "expense"})
     assert "169.31" in page(client, "/m/2026-11")
     assert "Gas back-payment" not in page(client, "/m/2026-12")
-    post(client, "/m/2026-11/e/e1/remove")
+    r = post(client, "/m/2026-11/e/e1/remove")
+    assert r.headers["location"] == "/m/2026-11?undo=deleted&key=e1"
     assert "Gas back-payment" not in page(client, "/m/2026-11")
+    html = page(client, "/m/2026-11?undo=deleted&key=e1")
+    assert "Gas back-payment deleted" in html
+    assert 'action="/m/2026-11/e/e1/restore"' in html.split("undo-toast")[1]
+    post(client, "/m/2026-11/e/e1/restore")
+    assert "169.31" in page(client, "/m/2026-11")
 
 
 def test_users_are_isolated(client):

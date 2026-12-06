@@ -8,6 +8,14 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+### Added
+
+- Deleting a one-off entry offers to undo it, like removing any other
+  entry. A deleted one-off is kept as removed and hidden from the month
+  view, so undo brings it back with its amount, note and booking.
+
 ## [1.5.0] - 2026-12-06
 
 ### Added
@@ -125,7 +133,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/KandlerLi/tickbook/compare/v1.2.0...v1.3.0

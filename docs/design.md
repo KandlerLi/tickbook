@@ -133,7 +133,8 @@ account_balances id, account_id, date, amount
 ```
 
 `month_entries` with `default_id NULL` are the extra entries; those must
-have name, kind and amount set.
+have name, kind and amount set. Deleting one only sets `removed`, so it can be undone; the
+month view hides removed extra entries.
 
 Schema versions are tracked with SQLite's `PRAGMA user_version` and plain
 SQL migration files applied in order on startup.

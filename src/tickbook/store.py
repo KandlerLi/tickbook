@@ -326,15 +326,6 @@ def add_entry(conn, user_id: int, month: str, name: str, kind: str, amount: int,
     ).lastrowid
 
 
-def delete_extra_entry(conn, user_id: int, month: str, key: str) -> None:
-    if key.startswith("e") and key[1:].isdigit():
-        conn.execute(
-            "DELETE FROM month_entries WHERE id = ? AND user_id = ? AND month = ? "
-            "AND default_id IS NULL",
-            (int(key[1:]), user_id, month),
-        )
-
-
 # Accounts
 
 ACCOUNT_KINDS = ("checking", "savings", "depot", "pension", "cash", "loan", "other")

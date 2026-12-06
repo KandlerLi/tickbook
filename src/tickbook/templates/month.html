@@ -101,7 +101,7 @@
 {% if undo %}
 <div class="undo-toast" role="status" aria-live="polite">
   <span>{{ t("undo." ~ undo.action, name=undo.entry.name) }}</span>
-  <form method="post" action="/m/{{ month }}/e/{{ undo.entry.key }}/{{ 'restore' if undo.action == 'removed' else 'toggle' }}">
+  <form method="post" action="/m/{{ month }}/e/{{ undo.entry.key }}/{{ 'restore' if undo.action in ('removed', 'deleted') else 'toggle' }}">
     {% if undo.action == "unticked" %}
     <input type="hidden" name="booked_amount" value="{{ undo.amount }}">
     <input type="hidden" name="booked_on" value="{{ undo.on }}">

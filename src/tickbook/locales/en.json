@@ -198,6 +198,7 @@
  "tokens.tab_revoke": "Revoke",
  "tokens.title": "API tokens",
  "undo.action": "Undo",
+ "undo.deleted": "{name} deleted",
  "undo.removed": "{name} removed for this month",
  "undo.ticked": "{name} ticked off",
  "undo.unticked": "{name} unticked"
