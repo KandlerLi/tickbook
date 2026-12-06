@@ -74,7 +74,7 @@ def test_start_balance_carries_over(client):
     post(client, "/m/2026-11/start", {"start_balance": "500"})
     html = page(client, "/m/2026-12")
     # November ends at 500 + 3000 - 1000, which is December's start.
-    assert re.search(r"Start balance<svg.*?</span>\s*<span class=\"value\">2,500.00", html)
+    assert re.search(r"Start balance<svg.*?</span>\s*<span class=\"value\">€2,500.00", html)
 
 
 
@@ -200,15 +200,24 @@ def test_sankey_page(client):
 def test_number_format_follows_the_language_unless_set(client):
     add_default(client, name="Rent", amount="1170.50")
     html = page(client, "/m/2026-12")
-    assert "1,170.50 €" in html and 'value="1170.50"' in html
+    assert "€1,170.50" in html and 'value="1170.50"' in html
     post(client, "/settings/locale", {"locale": "de"})
     html = page(client, "/m/2026-12")
-    assert "1.170,50 €" in html and 'value="1170,50"' in html
+    assert "1.170,50\u00a0€" in html and 'value="1170,50"' in html
     post(client, "/settings/number-format", {"number_format": "point"})
-    assert "1,170.50 €" in page(client, "/m/2026-12")
+    assert "€1,170.50" in page(client, "/m/2026-12")
     post(client, "/settings/number-format", {"number_format": ""})
-    assert "1.170,50 €" in page(client, "/m/2026-12")
+    assert "1.170,50\u00a0€" in page(client, "/m/2026-12")
 
+
+
+def test_currency_shows_in_amounts_and_fields(client):
+    add_default(client, name="Rent", amount="1170.50")
+    post(client, "/settings/currency", {"currency": "CHF"})
+    html = page(client, "/m/2026-12")
+    assert "CHF\u00a01,170.50" in html and '<span class="unit" data-unit="CHF">' in html
+    post(client, "/settings/currency", {"currency": "XYZ"})
+    assert "€1,170.50" in page(client, "/m/2026-12")
 
 def test_accounts_flow(client):
     post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "1.500,00", "day": "2026-11-01"})
@@ -219,7 +228,7 @@ def test_accounts_flow(client):
     assert "21,200.00" in html  # 1200 + 20000
     assert "<svg class=\"chart\"" in html
     post(client, "/accounts/2", {"name": "Depot", "kind": "depot", "archived": "1"})
-    assert "1,200.00 €</span>" in page(client, "/accounts")
+    assert "€1,200.00</span>" in page(client, "/accounts")
 
 
 def test_same_day_balance_replaces(client):
@@ -334,11 +343,11 @@ def test_group_sums_in_month_and_defaults(client):
     post(client, "/m/2026-12/e/d2/toggle")
     post(client, "/m/2026-12/e/d2", {"name": "Gas", "amount": "143", "booked_amount": "150", "category_id": "", "note": ""})
     html = page(client, "/m/2026-12")
-    assert "+3,000.00 €</span></h2>" in html
-    assert "−1,320.00 €</span></h2>" in html  # ticked or not; the booked amount counts
+    assert "+€3,000.00</span></h2>" in html
+    assert "−€1,320.00</span></h2>" in html  # ticked or not; the booked amount counts
     post(client, "/m/2026-12/e/d1/remove")
-    assert "−150.00 €</span></h2>" in page(client, "/m/2026-12")
-    assert "−1,313.00 € <span class=\"per\">per month</span></span></h2>" in page(client, "/defaults")
+    assert "−€150.00</span></h2>" in page(client, "/m/2026-12")
+    assert "−€1,313.00 <span class=\"per\">per month</span></span></h2>" in page(client, "/defaults")
 
 
 def test_settings_show_the_version(client):
@@ -351,9 +360,9 @@ def test_defaults_sum_is_an_average_month(client):
     add_default(client, name="Car tax", amount="1200", interval_months="12", valid_from="2026-03")
     add_default(client, name="Later", amount="500", valid_from="2099-01")
     html = page(client, "/defaults")
-    assert "−1,100.00 € <span class=\"per\">per month</span>" in html
-    assert "−2,200.00 €" in page(client, "/defaults?month=2027-03")
-    assert "−1,000.00 €" in page(client, "/defaults?month=2027-04")
+    assert "−€1,100.00 <span class=\"per\">per month</span>" in html
+    assert "−€2,200.00" in page(client, "/defaults?month=2027-03")
+    assert "−€1,000.00" in page(client, "/defaults?month=2027-04")
 
 
 def test_tick_offers_undo(client):

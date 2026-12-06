@@ -17,8 +17,8 @@ from starlette.routing import Route
 
 from . import db, mcp_server, networth, oauth, sankey, store, theme, tokens
 from .domain import (
-    INTERVALS, KINDS, NUMBER_FORMATS, add_months, current_month, days_overdue, format_amount, format_amount_input,
-    format_percent, is_month, parse_amount, summarize,
+    CURRENCIES, DEFAULT_CURRENCY, INTERVALS, KINDS, NUMBER_FORMATS, add_months, current_month, days_overdue,
+    format_amount, format_amount_input, format_money, format_percent, is_month, parse_amount, summarize,
 )
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
@@ -62,6 +62,11 @@ class Ctx:
         """Whether amounts use a decimal comma: the user's number format, else their language's."""
         fmt = self.user["number_format"]
         return fmt == "comma" if fmt in NUMBER_FORMATS else self.locale == "de"
+
+    @property
+    def currency(self) -> str:
+        code = self.user["currency"]
+        return code if code in CURRENCIES else DEFAULT_CURRENCY
 
     def t(self, key: str, **kw) -> str:
         return translate(self.locale, key, **kw)
@@ -136,6 +141,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             {
                 "t": c.t,
                 "fmt": lambda cents: format_amount(cents, c.comma),
+                "money": lambda cents, whole=False: format_money(cents, c.comma, c.currency, whole),
+                "currency": c.currency,
+                "currency_symbol": CURRENCIES[c.currency],
+                "currencies": CURRENCIES,
                 "pct": lambda part, whole: format_percent(part, whole, c.comma, c.locale == "de"),
                 "fmt_input": lambda cents: format_amount_input(cents, c.comma),
                 "number_format": c.user["number_format"] if c.user["number_format"] in NUMBER_FORMATS else "",
@@ -674,6 +683,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/settings/number-format")
     def set_number_format(c: C, number_format: Annotated[str, Form()] = ""):
         store.set_number_format(c.conn, c.uid, number_format if number_format in NUMBER_FORMATS else None)
+        return back("/settings")
+
+    @app.post("/settings/currency")
+    def set_currency(c: C, currency: Annotated[str, Form()] = ""):
+        store.set_currency(c.conn, c.uid, currency if currency in CURRENCIES else None)
         return back("/settings")
 
     @app.post("/settings/categories")

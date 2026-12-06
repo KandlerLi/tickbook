@@ -138,6 +138,8 @@
  "settings.accent": "主题色",
  "settings.appearance": "外观",
  "settings.categories": "类别",
+ "settings.currency": "货币",
+ "settings.currency_help": "仅更改金额旁显示的符号，不做任何换算。",
  "settings.month_format": "月份格式",
  "settings.number_format": "数字格式",
  "settings.save_failed": "保存失败",

@@ -19,6 +19,17 @@
 </section>
 
 <section class="card">
+  <h2>{{ t("settings.currency") }}</h2>
+  <form method="post" action="/settings/currency" class="inline" data-autosave>
+    <select name="currency" aria-label="{{ t('settings.currency') }}">
+      {% for code, symbol in currencies.items() %}<option value="{{ code }}" {% if code == currency %}selected{% endif %}>{{ code }}{% if symbol != code %} ({{ symbol }}){% endif %}</option>{% endfor %}
+    </select>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
+  </form>
+  <p class="hint">{{ t("settings.currency_help") }}</p>
+</section>
+
+<section class="card">
   <h2>{{ t("settings.number_format") }}</h2>
   <form method="post" action="/settings/number-format" data-autosave>
     <div class="radio-list">

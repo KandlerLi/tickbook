@@ -7,8 +7,8 @@ from datetime import date
 
 from . import tokens
 from .domain import (
-    INTERVALS, KINDS, Default, Entry, Override, add_months, entries_for_month, is_month, parse_amount,
-    summarize,
+    CURRENCIES, DEFAULT_CURRENCY, INTERVALS, KINDS, Default, Entry, Override, add_months, entries_for_month,
+    is_month, parse_amount, summarize,
 )
 
 
@@ -27,6 +27,15 @@ def set_month_format(conn, user_id: int, fmt: str | None) -> None:
 
 def set_number_format(conn, user_id: int, fmt: str | None) -> None:
     conn.execute("UPDATE users SET number_format = ? WHERE id = ?", (fmt, user_id))
+
+
+def set_currency(conn, user_id: int, code: str | None) -> None:
+    conn.execute("UPDATE users SET currency = ? WHERE id = ?", (code, user_id))
+
+
+def currency(conn, user_id: int) -> str:
+    code = conn.execute("SELECT currency FROM users WHERE id = ?", (user_id,)).fetchone()[0]
+    return code if code in CURRENCIES else DEFAULT_CURRENCY
 
 
 # Categories

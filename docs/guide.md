@@ -19,8 +19,10 @@ Open **Settings** and add a few categories, such as *Housing*, *Groceries*,
 your expenses in the diagram. Tap a category to give it a colour of your
 own. Five to ten categories are plenty; you can add more any time.
 
-While you're there, pick your language, the number format (1.234,56 or
-1,234.56, by default the language's), the month format, light or dark mode
+While you're there, pick your language, the currency (only its symbol is
+shown, nothing is converted), the number format (1.234,56 or 1,234.56, by
+default the language's; with a decimal comma the symbol goes after the
+amount, otherwise before it), the month format, light or dark mode
 and an accent colour. Date fields use your browser's date picker, so their
 format follows the language your browser or phone runs in.
 

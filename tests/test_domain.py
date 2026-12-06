@@ -4,7 +4,7 @@ import pytest
 
 from tickbook.domain import (
     Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, format_amount_input,
-    parse_amount, summarize,
+    format_money, parse_amount, summarize,
 )
 
 
@@ -127,6 +127,19 @@ def test_month_order_goes_first_then_defaults_order():
         "2026-11",
     )
     assert [e.name for e in entries] == ["Phone", "Rent", "Gas", "Gift"]
+
+
+def test_format_money_puts_the_symbol_where_the_number_format_does():
+    assert format_money(117050) == "1.170,50\u00a0€"
+    assert format_money(-117050, comma=False, currency="USD") == "−$1,170.50"
+    assert format_money(117000, comma=False, currency="CHF", whole=True) == "CHF\u00a01,170"
+    assert format_money(5, currency="NOK") == "0,05\u00a0kr"
+
+
+@pytest.mark.parametrize("text, cents", [("$12.50", 1250), ("CHF 1'170.00", 117000), ("99 kr", 9900),
+                                         ("12,99 €", 1299), ("-£3", -300)])
+def test_parse_amount_ignores_currency_symbols(text, cents):
+    assert parse_amount(text) == cents
 
 
 def test_format_percent():

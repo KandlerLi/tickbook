@@ -12,9 +12,9 @@
 <section class="networth">
   <div class="stat hero">
     <span class="label">{{ t("accounts.net_worth") }}</span>
-    <span class="value big">{{ fmt(total) }} €</span>
+    <span class="value big">{{ money(total) }}</span>
     {% if change is not none %}
-      <span class="change">{{ "+" if change >= 0 else "−" }}{{ fmt(change|abs) }} €</span>
+      <span class="change">{{ "+" if change >= 0 else "−" }}{{ money(change|abs) }}</span>
       <span class="hint">{{ t("accounts.since", date=date_label(change_since)) }}</span>
     {% endif %}
   </div>
@@ -28,13 +28,13 @@
       <defs><linearGradient id="nw-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="nw-a"/><stop offset="1" class="nw-b"/></linearGradient></defs>
       {% for y, v in chart.grid %}
         <line class="grid-line" x1="100" x2="{{ chart.width - 16 }}" y1="{{ y }}" y2="{{ y }}"/>
-        <text class="axis" x="92" y="{{ y }}" text-anchor="end" dominant-baseline="middle">{{ fmt(v)[:-3] if v % 100 == 0 else fmt(v) }} €</text>
+        <text class="axis" x="92" y="{{ y }}" text-anchor="end" dominant-baseline="middle">{{ money(v, whole=v % 100 == 0) }}</text>
       {% endfor %}
       {% if chart.zero_y is not none %}<line class="zero-line" x1="100" x2="{{ chart.width - 16 }}" y1="{{ chart.zero_y }}" y2="{{ chart.zero_y }}"/>{% endif %}
       <path class="area" d="{{ chart.area }}"/>
       <path class="line" d="{{ chart.line }}"/>
       {% for p in chart.points %}
-        <circle class="pt" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ date_label(p.day) }}: {{ fmt(p.value) }} €</title></circle>
+        <circle class="pt" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ date_label(p.day) }}: {{ money(p.value) }}</title></circle>
       {% endfor %}
       {% for x, d in chart.xlabels %}
         <text class="axis" x="{{ x }}" y="{{ chart.height - 8 }}" text-anchor="{{ 'start' if loop.first else ('end' if loop.last else 'middle') }}">{{ date_label(d) }}</text>
@@ -56,7 +56,7 @@
       <span class="name">{{ a.name }}{% if a.archived %} <span class="tag muted">{{ t("accounts.archived") }}</span>{% endif %}</span>
       <span class="cat">{{ t("account_kind." ~ a.kind) }}{% if last %} · {{ date_label(last[0]) }}{% endif %}</span>
       {% if sparklines.get(a.id) %}<svg class="spark" viewBox="0 0 90 28" aria-hidden="true"><path d="{{ sparklines[a.id] }}"/></svg>{% endif %}
-      <span class="amount {{ 'neg-amount' if last and last[1] < 0 }}">{% if last %}{{ fmt(last[1]) }} €{% else %}<span class="hint">{{ t("accounts.no_balance") }}</span>{% endif %}</span>
+      <span class="amount {{ 'neg-amount' if last and last[1] < 0 }}">{% if last %}{{ money(last[1]) }}{% else %}<span class="hint">{{ t("accounts.no_balance") }}</span>{% endif %}</span>
     </button>
     {% call dialog("dlg-acct-" ~ a.id, a.name) %}
       <div class="tabs" role="radiogroup">
@@ -69,7 +69,7 @@
 
         <form method="post" action="/accounts/{{ a.id }}/balance" class="grid panel panel-1">
           <p class="hint wide">{{ t("accounts.balance_help") }}</p>
-          <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></label>
+          <label>{{ t("accounts.balance") }} <span class="unit" data-unit="{{ currency_symbol }}"><input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></span></label>
           <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}" required></label>
           <div class="actions wide">
             <button>{{ t("action.save") }}</button>
@@ -84,7 +84,7 @@
             {% for d, v, bid in hist|reverse %}
             <li>
               <span class="date">{{ date_label(d) }}</span>
-              <span class="val {{ 'neg' if v < 0 }}">{{ fmt(v) }} €</span>
+              <span class="val {{ 'neg' if v < 0 }}">{{ money(v) }}</span>
               <form method="post" action="/accounts/balances/{{ bid }}/delete" class="inline">
                 <button class="link danger" aria-label="{{ t('entry.delete') }}: {{ date_label(d) }}">×</button>
               </form>
@@ -119,7 +119,7 @@
   <form method="post" action="/accounts" class="grid">
     <label>{{ t("field.name") }} <input name="name" required autofocus></label>
     <label>{{ t("field.kind") }} {{ kind_select() }}</label>
-    <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal"></label>
+    <label>{{ t("accounts.balance") }} <span class="unit" data-unit="{{ currency_symbol }}"><input name="amount" inputmode="decimal"></span></label>
     <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}"></label>
     <p class="hint wide">{{ t("accounts.new_help") }}</p>
     <div class="actions wide">

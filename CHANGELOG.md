@@ -8,6 +8,20 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-06
+
+### Added
+
+- A currency setting: euro, US dollar, pound, Swiss franc, yuan, Swedish,
+  Norwegian and Danish krone, złoty or Czech koruna. Only the symbol
+  changes; amounts are never converted. get_month names the currency.
+- Amount fields show the currency symbol.
+
+### Changed
+
+- With the 1,234.56 number format the symbol now goes before the amount
+  (€1,170.50); with 1.234,56 it stays after it (1.170,50 €).
+
 ## [1.8.0] - 2026-12-06
 
 ### Added
@@ -172,7 +186,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/KandlerLi/tickbook/compare/v1.7.2...v1.8.0
 [1.7.2]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...v1.7.1

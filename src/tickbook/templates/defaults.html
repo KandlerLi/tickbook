@@ -5,7 +5,7 @@
 {% from "_grip.html" import grip with context %}
 {% macro default_fields(d=None, month_fields=True) %}
   <label>{{ t("field.name") }} <input name="name" value="{{ d.name if d else '' }}" required {% if not d %}autofocus{% endif %}></label>
-  <label>{{ t("field.amount") }} <input name="amount" inputmode="decimal" value="{{ fmt_input(d.amount) if d else '' }}" required></label>
+  <label>{{ t("field.amount") }} <span class="unit" data-unit="{{ currency_symbol }}"><input name="amount" inputmode="decimal" value="{{ fmt_input(d.amount) if d else '' }}" required></span></label>
   <label>{{ t("field.kind") }}
     <select name="kind">{% for k in kinds %}<option value="{{ k }}" {% if (d and d.kind == k) or (not d and k == "expense") %}selected{% endif %}>{{ t("kind1." ~ k) }}</option>{% endfor %}</select>
   </label>
@@ -46,7 +46,7 @@
 {% if not items %}<p class="empty">{{ t("defaults.none") }}</p>{% endif %}
 {% for kind in kinds %}{% if groups[kind] %}
 <section class="group">
-<h2>{{ t("kind." ~ kind) }} <span class="sum {{ kind }}"{% if not filter_month %} title="{{ t('defaults.per_month_help') }}"{% endif %}>{{ "+" if kind == "income" else "−" }}{{ fmt(sums[kind]) }} €{% if not filter_month %} <span class="per">{{ t("defaults.per_month") }}</span>{% endif %}</span></h2>
+<h2>{{ t("kind." ~ kind) }} <span class="sum {{ kind }}"{% if not filter_month %} title="{{ t('defaults.per_month_help') }}"{% endif %}>{{ "+" if kind == "income" else "−" }}{{ money(sums[kind]) }}{% if not filter_month %} <span class="per">{{ t("defaults.per_month") }}</span>{% endif %}</span></h2>
 <ul class="entries defaults" data-sort-url="/defaults/order">
 {% for d in groups[kind] %}
   <li class="entry" data-key="{{ d.id }}">
@@ -54,7 +54,7 @@
     <button type="button" class="row" data-open="dlg-d{{ d.id }}">
       <span class="name">{{ d.name }}{% if d.valid_until and d.valid_until < this_month %} <span class="tag muted">{{ t("defaults.expired") }}</span>{% endif %}</span>
       <span class="cat">{% if d.category_id in category_names %}<span class="dot c-{{ d.category_id }}"></span>{{ category_names[d.category_id] }} · {% endif %}{{ month_label(d.valid_from) }} – {{ month_label(d.valid_until) if d.valid_until else t("field.open_ended") }}{% if d.interval_months != 1 %} · {{ t("interval." ~ d.interval_months) }}{% endif %}</span>
-      <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ fmt(d.amount) }} €</span>
+      <span class="amount {{ d.kind }}">{{ "+" if d.kind == "income" else "−" }}{{ money(d.amount) }}</span>
     </button>
     {% call dialog("dlg-d" ~ d.id, d.name) %}
       <div class="tabs" role="radiogroup">
