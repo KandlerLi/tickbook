@@ -8,6 +8,14 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-06
+
+### Fixed
+
+- Behind a login proxy, an iPhone still showed a letter instead of the
+  tickbook icon on the home screen: iOS loads the icon without the login
+  cookie and got the login page. The icon is now part of the page itself.
+
 ## [1.7.0] - 2026-12-06
 
 ### Added
@@ -142,7 +150,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...v1.5.0

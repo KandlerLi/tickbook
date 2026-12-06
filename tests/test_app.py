@@ -43,7 +43,7 @@ def test_healthz_needs_no_auth(client):
 
 def test_home_screen_opens_the_start_page_with_a_png_icon(client):
     html = page(client, "/m/2026-12")
-    assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in html
+    assert '<link rel="apple-touch-icon" href="data:image/png;base64,iVBOR' in html
     manifest = client.get("/static/manifest.webmanifest", headers=ALICE)
     assert manifest.headers["content-type"] == "application/manifest+json"
     assert manifest.json()["start_url"] == "/"
