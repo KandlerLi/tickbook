@@ -198,6 +198,7 @@
  "tokens.tab_revoke": "撤销",
  "tokens.title": "API 令牌",
  "undo.action": "撤销",
+ "undo.deleted": "已删除{name}",
  "undo.removed": "已在本月移除{name}",
  "undo.ticked": "已勾选{name}",
  "undo.unticked": "已取消勾选{name}"
