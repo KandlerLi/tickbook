@@ -1,5 +1,6 @@
 """Pure month logic: which entries a month has and what the balance should be."""
 
+import calendar
 import re
 from dataclasses import dataclass, replace
 from datetime import date
@@ -96,6 +97,15 @@ class Entry:
     @property
     def sign(self) -> int:
         return 1 if self.kind == "income" else -1
+
+
+def days_overdue(entry: Entry, month: str, today: date) -> int:
+    """Days an open entry is past its due day; a day beyond the month's end means its last day."""
+    if entry.day is None or entry.booked or entry.removed:
+        return 0
+    year, mon = map(int, month.split("-"))
+    due = date(year, mon, min(entry.day, calendar.monthrange(year, mon)[1]))
+    return max((today - due).days, 0)
 
 
 def entries_for_month(

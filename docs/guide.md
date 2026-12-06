@@ -33,8 +33,9 @@ Open **Defaults** and use **+** to add everything that repeats:
 - **Interval**: monthly, quarterly, half-yearly or yearly. A yearly default
   appears every twelve months counted from its *valid from* month: car tax
   valid from March shows up every March.
-- **Day**: optional, the day of the month it usually arrives. It's only a
-  reminder for you.
+- **Day**: optional, the day of the month it usually arrives. Once that day
+  has passed and the entry is still open, the month view marks it as
+  overdue ("due 2 days ago"), so you know to check your bank account.
 
 A few tips:
 

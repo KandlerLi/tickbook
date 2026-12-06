@@ -66,6 +66,17 @@ def test_start_balance_carries_over(client):
     assert re.search(r"Start balance<svg.*?</span>\s*<span class=\"value\">2,500.00", html)
 
 
+
+def test_open_entry_past_its_day_is_overdue(client):
+    add_default(client, name="Rent", day="5")
+    add_default(client, name="Gym", amount="30")
+    html = page(client, "/m/2026-01")
+    assert re.search(r"Rent <span class=\"overdue\">due \d+ days ago", html)
+    assert html.count('class="overdue"') == 1 and "1 overdue" in html
+    post(client, "/m/2026-01/e/d1/toggle")
+    assert "overdue" not in page(client, "/m/2026-01")
+
+
 def test_change_from_month_keeps_past(client):
     add_default(client, name="Gas", amount="143")
     post(client, "/defaults/1/change", {"from_month": "2026-11", "name": "Gas", "amount": "188",

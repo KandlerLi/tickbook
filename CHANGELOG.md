@@ -8,6 +8,16 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-06
+
+### Added
+
+- An open entry whose day has passed shows as overdue ("due 2 days ago"),
+  and the end-of-month card counts them ("4 open · 2 overdue"). A day past
+  the end of a short month counts as its last day. Entries without a day
+  are never overdue.
+- The MCP tool `get_month` returns `days_overdue` for each entry.
+
 ## [1.4.0] - 2026-12-06
 
 ### Changed
@@ -115,7 +125,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/KandlerLi/tickbook/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/KandlerLi/tickbook/compare/v1.1.1...v1.2.0

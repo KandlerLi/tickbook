@@ -16,8 +16,8 @@ from starlette.routing import Route
 
 from . import db, mcp_server, networth, oauth, sankey, store, theme, tokens
 from .domain import (
-    INTERVALS, KINDS, add_months, current_month, format_amount, format_percent, is_month, parse_amount,
-    summarize,
+    INTERVALS, KINDS, add_months, current_month, days_overdue, format_amount, format_percent, is_month,
+    parse_amount, summarize,
 )
 from .i18n import DEFAULT_MONTH_FORMAT, LOCALES, MONTH_FORMATS, date_label, month_label, negotiate, translate
 
@@ -188,6 +188,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         entries = store.month_entries(c.conn, c.uid, month)
         start, start_set = store.start_balance(c.conn, c.uid, month)
         groups = {k: [e for e in entries if e.kind == k] for k in KINDS}
+        overdue = {e.key: n for e in entries if (n := days_overdue(e, month, date.today()))}
         return render(
             request, c, "month.html",
             month=month,
@@ -197,6 +198,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sums={k: sum(e.effective_amount for e in groups[k] if not e.removed) for k in KINDS},
             summary=summarize(entries, start),
             start_set=start_set,
+            overdue=overdue,
             undo=undo_offer(request, entries),
             category_names={r["id"]: r["name"] for r in store.categories(c.conn, c.uid)},
             today=date.today().isoformat(),
