@@ -8,6 +8,16 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-06
+
+### Fixed
+
+- On a phone, opening a dialog no longer brings up the keyboard: the first
+  field is focused only with a mouse or trackpad.
+- On an iPhone, focusing a field no longer zooms in, which also made dialogs
+  look wider than the screen. Fields use at least 16px text, and the page
+  doesn't zoom by pinching or double-tapping, like an app.
+
 ## [1.7.1] - 2026-12-06
 
 ### Fixed
@@ -150,7 +160,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...v1.6.0
