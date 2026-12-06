@@ -115,8 +115,9 @@ def test_parse_amount_rejects(text):
 def test_format_amount():
     assert format_amount(117050) == "1.170,50"
     assert format_amount(-2358, comma=False) == "−23.58"
-    assert format_amount_input(117050, comma=True) == "1170,50"
-    assert format_amount_input(117050) == "1170.50" and format_amount_input(None) == ""
+    assert format_amount_input(117050, comma=True) == "1.170,50"
+    assert format_amount_input(117050) == "1,170.50" and format_amount_input(None) == ""
+    assert format_amount_input(-500) == "-5.00"
 
 
 def test_month_order_goes_first_then_defaults_order():

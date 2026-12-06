@@ -8,8 +8,18 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+### Added
+
+- Amount fields group thousands as you type (1.170,50 or 1,170.50, following
+  the number format), and filled-in amounts show the grouping too.
+
 ### Changed
 
+- A top bar carries the logo and your name and initial. The menu that opens
+  there holds the settings, moved from the sidebar and the bottom tab bar,
+  and "About tickbook" with the version, moved from the settings page.
+- The settings are grouped into fewer cards: language and region (language,
+  currency, number and month format), appearance, categories, API tokens.
 - tickbook is now licensed under the PolyForm Noncommercial License 1.0.0
   instead of AGPL-3.0: free for any noncommercial use, commercial use needs
   a separate license. Releases up to 1.9.0 remain available under AGPL-3.0.

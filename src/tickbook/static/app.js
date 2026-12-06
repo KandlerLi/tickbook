@@ -237,3 +237,30 @@ function saveOrder(list) {
     }
   });
 }
+
+// Amount fields group thousands while typing (1.170,50 or 1,170.50, as the book's number
+// format), keeping the caret after the same digit. The server reads either form.
+document.addEventListener("input", (event) => {
+  const field = event.target;
+  if (!field.matches?.('input[inputmode="decimal"]')) return;
+  const dec = field.closest("[data-decimal]")?.dataset.decimal ?? ".";
+  const group = dec === "," ? "." : ",";
+  let text = field.value;
+  let caret = field.selectionStart ?? text.length;
+  // The other separator typed while there is no decimal yet means the decimal.
+  if (event.data === group && !text.includes(dec)) {
+    text = text.slice(0, caret - 1) + dec + text.slice(caret);
+  }
+  const kept = (s) => s.replace(new RegExp(`[^0-9\\-${dec === "." ? "\\." : ","}]`, "g"), "");
+  const before = kept(text.slice(0, caret)).length;
+  const sign = text.trimStart().startsWith("-") ? "-" : "";
+  const [whole, ...rest] = text.split(dec);
+  const digits = whole.replace(/\D/g, "");
+  let out = sign + digits.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  if (rest.length) out += dec + rest.join("").replace(/\D/g, "").slice(0, 2);
+  if (out === field.value) return;
+  field.value = out;
+  let pos = 0;
+  for (let n = 0; pos < out.length && n < before; pos++) if (out[pos] !== group) n++;
+  field.setSelectionRange(pos, pos);
+});
