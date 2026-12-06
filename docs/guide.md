@@ -14,10 +14,11 @@ your bank app tells you whether everything is on track.
 
 ## 1️⃣ Set up categories
 
-Open **Settings** and add a few categories, such as *Housing*, *Groceries*,
-*Mobility*, *Insurance*, *Subscriptions*, *Savings*, *Leisure*. They group
-your expenses in the diagram. Tap a category to give it a colour of your
-own. Five to ten categories are plenty; you can add more any time.
+Open **Settings** from the menu under your name, top right, and add a few
+categories, such as *Housing*, *Groceries*, *Mobility*, *Insurance*,
+*Subscriptions*, *Savings*, *Leisure*. They group your expenses in the
+diagram. Tap a category to give it a colour of your own. Five to ten
+categories are plenty; you can add more any time.
 
 While you're there, pick your language, the currency (only its symbol is
 shown, nothing is converted), the number format (1.234,56 or 1,234.56, by

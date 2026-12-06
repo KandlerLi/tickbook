@@ -147,6 +147,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "currencies": CURRENCIES,
                 "pct": lambda part, whole: format_percent(part, whole, c.comma, c.locale == "de"),
                 "fmt_input": lambda cents: format_amount_input(cents, c.comma),
+                "decimal_sep": "," if c.comma else ".",
                 "number_format": c.user["number_format"] if c.user["number_format"] in NUMBER_FORMATS else "",
                 "number_formats": NUMBER_FORMATS,
                 "month_label": lambda m: month_label(c.locale, m, c.month_format),
@@ -273,7 +274,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404)
         if entry.booked:
             store.update_entry(c.conn, c.uid, month, key, booked=0, booked_amount=None, booked_on=None)
-            undone = {"amount": format_amount_input(entry.booked_amount), "on": entry.booked_on or ""}
+            undone = {"amount": "" if entry.booked_amount is None else f"{entry.booked_amount / 100:.2f}", "on": entry.booked_on or ""}
             return back(f"/m/{month}#{key}", undo="unticked", key=key, **undone)
         try:
             amount = amount_or_none(booked_amount)

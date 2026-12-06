@@ -257,8 +257,7 @@ def format_money(cents: int, comma: bool = True, currency: str = DEFAULT_CURRENC
 
 
 def format_amount_input(cents: int | None, comma: bool = False) -> str:
-    """An amount as a form field takes it back, without grouping: "81,40" or "81.40"."""
+    """An amount as a form field shows it and takes it back: "1.170,50" or "1,170.50"."""
     if cents is None:
         return ""
-    text = f"{cents / 100:.2f}"
-    return text.replace(".", ",") if comma else text
+    return ("-" if cents < 0 else "") + format_amount(abs(cents), comma)

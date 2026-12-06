@@ -200,10 +200,10 @@ def test_sankey_page(client):
 def test_number_format_follows_the_language_unless_set(client):
     add_default(client, name="Rent", amount="1170.50")
     html = page(client, "/m/2026-12")
-    assert "€1,170.50" in html and 'value="1170.50"' in html
+    assert "€1,170.50" in html and 'value="1,170.50"' in html
     post(client, "/settings/locale", {"locale": "de"})
     html = page(client, "/m/2026-12")
-    assert "1.170,50\u00a0€" in html and 'value="1170,50"' in html
+    assert "1.170,50\u00a0€" in html and 'value="1.170,50"' in html
     post(client, "/settings/number-format", {"number_format": "point"})
     assert "€1,170.50" in page(client, "/m/2026-12")
     post(client, "/settings/number-format", {"number_format": ""})
@@ -350,9 +350,9 @@ def test_group_sums_in_month_and_defaults(client):
     assert "−€1,313.00 <span class=\"per\">per month</span></span></h2>" in page(client, "/defaults")
 
 
-def test_settings_show_the_version(client):
+def test_about_dialog_shows_the_version(client):
     from importlib.metadata import version
-    assert f"tickbook {version('tickbook')}" in page(client, "/settings")
+    assert f"tickbook {version('tickbook')}" in page(client, "/defaults")
 
 
 def test_defaults_sum_is_an_average_month(client):

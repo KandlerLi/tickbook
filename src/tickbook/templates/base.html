@@ -16,13 +16,38 @@
   <script src="/static/htmx-2.0.11.min.js" defer></script>
   <script src="/static/app.js" defer></script>
 </head>
+{% from "_dialog.html" import dialog with context %}
 <body hx-boost="true">
-<div class="shell">
-  <aside class="sidebar">
+<div class="shell" data-decimal="{{ decimal_sep }}">
+  <header class="topbar">
     <a class="brand" href="/">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="logo-a"/><stop offset="1" class="logo-b"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#logo-g)"/><path d="M9 16.5l4.5 4.5L23 11.5"/></svg>
       <span><b>tick</b>book</span>
     </a>
+    <button class="user" type="button" popovertarget="user-menu" aria-haspopup="menu">
+      <span class="user-name">{{ user.username }}</span>
+      <span class="avatar" aria-hidden="true">{{ user.username[:1] | upper }}</span>
+    </button>
+    <div id="user-menu" class="user-menu" popover>
+      <a href="/settings" {% if nav == "settings" %}aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+        <span>{{ t("nav.settings") }}</span>
+      </a>
+      <button type="button" data-open="dlg-about">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span>{{ t("nav.about") }}</span>
+      </button>
+    </div>
+  </header>
+  {% call dialog("dlg-about", t("nav.about")) %}
+    <p class="about-version">tickbook {{ version }}</p>
+    <p class="hint">PolyForm Noncommercial 1.0.0</p>
+    <p class="about-links">
+      <a href="https://github.com/KandlerLi/tickbook/releases/tag/v{{ version }}" target="_blank" rel="noopener">{{ t("about.release_notes") }}</a>
+      <a href="https://github.com/KandlerLi/tickbook" target="_blank" rel="noopener">{{ t("about.source") }}</a>
+    </p>
+  {% endcall %}
+  <aside class="sidebar">
     <nav class="nav">
       <a href="/m/{{ this_month }}" {% if nav == "month" %}aria-current="page"{% endif %}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
@@ -36,12 +61,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v9M19 10v9M9.5 10v9M14.5 10v9M3 21h18"/></svg>
         <span>{{ t("nav.accounts") }}</span>
       </a>
-      <a href="/settings" {% if nav == "settings" %}aria-current="page"{% endif %}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
-        <span>{{ t("nav.settings") }}</span>
-      </a>
     </nav>
-    <p class="who">{{ user.username }}</p>
   </aside>
   <main class="{% block main_class %}{% endblock %}">
     {% if error %}<p class="error" role="alert">{{ t("error." ~ error) }}</p>{% endif %}

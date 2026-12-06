@@ -5,52 +5,44 @@
 {% from "_tokens.html" import permission_fields, expiry_fields with context %}
 {% block content %}
 <h1>{{ t("settings.title") }}</h1>
-<p class="hint">{{ t("settings.signed_in", user=user.username) }} · tickbook {{ version }}</p>
-
 
 <section class="card">
-  <h2>{{ t("field.locale") }}</h2>
-  <form method="post" action="/settings/locale" class="inline" data-autosave>
-    <select name="locale" aria-label="{{ t('field.locale') }}">
+  <h2>{{ t("settings.region") }}</h2>
+  <form method="post" action="/settings/locale" class="setting-row" data-autosave>
+    <label for="set-locale">{{ t("field.locale") }}</label>
+    <select id="set-locale" name="locale">
       {% for code, name in locales.items() %}<option value="{{ code }}" {% if code == locale %}selected{% endif %}>{{ name }}</option>{% endfor %}
     </select>
     <noscript><button>{{ t("action.save") }}</button></noscript>
   </form>
-</section>
-
-<section class="card">
-  <h2>{{ t("settings.currency") }}</h2>
-  <form method="post" action="/settings/currency" class="inline" data-autosave>
-    <select name="currency" aria-label="{{ t('settings.currency') }}">
+  <form method="post" action="/settings/currency" class="setting-row" data-autosave>
+    <label for="set-currency">{{ t("settings.currency") }}</label>
+    <select id="set-currency" name="currency" aria-describedby="currency-help">
       {% for code, symbol in currencies.items() %}<option value="{{ code }}" {% if code == currency %}selected{% endif %}>{{ code }}{% if symbol != code %} ({{ symbol }}){% endif %}</option>{% endfor %}
     </select>
     <noscript><button>{{ t("action.save") }}</button></noscript>
+    <p class="hint" id="currency-help">{{ t("settings.currency_help") }}</p>
   </form>
-  <p class="hint">{{ t("settings.currency_help") }}</p>
-</section>
 
-<section class="card">
-  <h2>{{ t("settings.number_format") }}</h2>
   <form method="post" action="/settings/number-format" data-autosave>
+    <h3>{{ t("settings.number_format") }}</h3>
     <div class="radio-list">
       <label>
         <input type="radio" name="number_format" value="" {% if not number_format %}checked{% endif %}>
-        <span>{{ t("number_format.auto") }}<small>{{ "1.234.567,89" if locale == "de" else "1,234,567.89" }}</small></span>
+        <span>{{ "1.234.567,89" if locale == "de" else "1,234,567.89" }}<small>{{ t("number_format.auto") }}</small></span>
       </label>
       {% for f in number_formats %}
       <label>
         <input type="radio" name="number_format" value="{{ f }}" {% if f == number_format %}checked{% endif %}>
-        <span>{{ "1.234.567,89" if f == "comma" else "1,234,567.89" }}</span>
+        <span>{{ "1.234.567,89" if f == "comma" else "1,234,567.89" }}<small>{{ t("number_format." ~ f) }}</small></span>
       </label>
       {% endfor %}
     </div>
     <noscript><button>{{ t("action.save") }}</button></noscript>
   </form>
-</section>
 
-<section class="card">
-  <h2>{{ t("settings.month_format") }}</h2>
   <form method="post" action="/settings/month-format" data-autosave>
+    <h3>{{ t("settings.month_format") }}</h3>
     <div class="radio-list">
       {% for f in month_formats %}
       <label>
@@ -66,6 +58,7 @@
 <section class="card">
   <h2>{{ t("settings.appearance") }}</h2>
   <form method="post" action="/settings/appearance" data-autosave>
+    <h3>{{ t("settings.theme") }}</h3>
     <div class="radio-list">
       {% for th in themes %}
       <label><input type="radio" name="theme" value="{{ th }}" {% if th == theme %}checked{% endif %}><span>{{ t("theme." ~ th) }}</span></label>
