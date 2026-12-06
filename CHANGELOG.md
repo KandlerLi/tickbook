@@ -19,11 +19,16 @@ from), a minor version adds features, a patch version fixes bugs.
 - Amount fields were always filled with a decimal point ("81.40"), even in
   German. They now follow the number format ("81,40"); either separator
   still works when typing.
-- Date fields used the browser's date picker, whose format comes from the
-  browser or phone rather than tickbook, and showed 12/06/2026 on an iPhone
-  set to German formats. They are now text fields in the style of the month
-  format (06.12.2026, 06/12/2026 or 2026-12-06) and accept any of the three,
-  day first.
+
+## [1.7.2] - 2026-12-06
+
+### Fixed
+
+- On a phone, opening a dialog no longer brings up the keyboard: the first
+  field is focused only with a mouse or trackpad.
+- On an iPhone, focusing a field no longer zooms in, which also made dialogs
+  look wider than the screen. Fields use at least 16px text, and the page
+  doesn't zoom by pinching or double-tapping, like an app.
 
 ## [1.7.1] - 2026-12-06
 
@@ -168,7 +173,8 @@ The first release.
 - The version is shown on the settings page.
 
 [Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...HEAD
-[1.8.0]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...v1.8.0
+[1.8.0]: https://github.com/KandlerLi/tickbook/compare/v1.7.2...v1.8.0
+[1.7.2]: https://github.com/KandlerLi/tickbook/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...v1.6.0

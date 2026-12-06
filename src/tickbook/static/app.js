@@ -26,6 +26,10 @@ document.addEventListener("click", (event) => {
   if (opener) {
     const dialog = document.getElementById(opener.dataset.open);
     if (dialog) {
+      // On a touch screen a focused field brings up the keyboard over half the dialog.
+      if (matchMedia("(pointer: coarse)").matches) {
+        dialog.querySelectorAll("[autofocus]").forEach((field) => field.removeAttribute("autofocus"));
+      }
       dialog.showModal();
       dialog.querySelector("[autofocus]")?.focus();
     }
