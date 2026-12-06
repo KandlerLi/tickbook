@@ -12,7 +12,7 @@
 <p align="center">
   <a href="https://github.com/KandlerLi/tickbook/releases"><img src="https://img.shields.io/github/v/release/KandlerLi/tickbook?label=release" alt="Latest release"></a>
   <a href="https://github.com/KandlerLi/tickbook/actions/workflows/ci.yml"><img src="https://github.com/KandlerLi/tickbook/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/KandlerLi/tickbook" alt="License: AGPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue" alt="License: PolyForm Noncommercial 1.0.0"></a>
 </p>
 
 <p align="center">
@@ -137,5 +137,11 @@ publishes the image tags and creates the GitHub release from the changelog.
 
 ## 📄 License
 
-[AGPL-3.0](LICENSE). You may use, change and share tickbook freely. If you
-offer a changed version to others over a network, share your changes too.
+[PolyForm Noncommercial 1.0.0](LICENSE). You may use, change and share
+tickbook for any noncommercial purpose: for your own household, as a hobby,
+or at a charity, school or public institution. Commercial use, such as
+offering tickbook as a paid service, needs a separate license: open an
+issue to ask.
+
+Releases up to 1.9.0 were published under [AGPL-3.0](https://github.com/KandlerLi/tickbook/blob/v1.9.0/LICENSE)
+and remain available under it.

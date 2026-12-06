@@ -8,6 +8,12 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+### Changed
+
+- tickbook is now licensed under the PolyForm Noncommercial License 1.0.0
+  instead of AGPL-3.0: free for any noncommercial use, commercial use needs
+  a separate license. Releases up to 1.9.0 remain available under AGPL-3.0.
+
 ## [1.9.0] - 2026-12-06
 
 ### Added
