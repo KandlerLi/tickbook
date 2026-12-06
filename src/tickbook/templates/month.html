@@ -7,6 +7,11 @@
 {% with base="/m", suffix="", view="list" %}{% include "_month_head.html" %}{% endwith %}
 
 <section class="summary">
+  <button type="button" class="stat start" data-open="dlg-start" title="{{ t('summary.edit_start') }}">
+    <span class="label">{{ t("summary.start") }}<svg class="edit" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></span>
+    <span class="value">{{ fmt(summary.start_balance) }} €</span>
+    <span class="hint">{{ t("summary.start_set") if start_set else t("summary.start_carried") }}</span>
+  </button>
   <div class="stat hero">
     <span class="label">{{ t("summary.now") }}</span>
     <span class="value big {% if summary.balance_now < 0 %}neg{% endif %}">{{ fmt(summary.balance_now) }} €</span>
@@ -19,12 +24,8 @@
   <div class="stat">
     <span class="label">{{ t("summary.free") }}</span>
     <span class="value {% if summary.free < 0 %}neg{% endif %}">{{ fmt(summary.free) }} €</span>
+    <span class="hint">{{ t("summary.free_help") }}</span>
   </div>
-  <button type="button" class="stat start" data-open="dlg-start">
-    <span class="label">{{ t("summary.start") }}</span>
-    <span class="value">{{ fmt(summary.start_balance) }} €</span>
-    <span class="hint">{{ t("summary.start_set") if start_set else t("summary.start_carried") }}</span>
-  </button>
   {% call dialog("dlg-start", t("summary.start")) %}
     <form method="post" action="/m/{{ month }}/start" class="grid">
       <label class="wide">{{ t("summary.start") }} <input name="start_balance" inputmode="decimal" autofocus value="{{ fmt_input(summary.start_balance) if start_set else '' }}" placeholder="{{ fmt_input(summary.start_balance) }}"></label>

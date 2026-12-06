@@ -41,8 +41,8 @@ takes a couple of minutes a week.
 - 🗓️ **Month view** filled automatically from your defaults. Change, remove
   or add an entry for just this month, enter the actual amount when it
   differs, and drag entries into the order you like.
-- 💶 **Balance cards**: balance now, end of month, what's free, and the
-  start balance carried over from last month (or set by hand).
+- 💶 **Balance cards**: the start balance carried over from last month (or
+  set by hand), balance now, end of month, and what's free.
 - 🌊 **Sankey diagram** per month, from planned or actual amounts, showing
   where your money goes in euros and percent.
 - 🏦 **Accounts and net worth**: note your balances now and then, and watch

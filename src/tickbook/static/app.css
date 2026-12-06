@@ -107,6 +107,9 @@ h3 { font-size: 1rem; margin: 0; }
 .stat.hero .label, .stat.hero .hint { color: inherit; opacity: .85; }
 button.stat { text-align: left; color: var(--text); font-weight: inherit; min-height: 0; cursor: pointer; }
 button.stat:hover { border-color: var(--accent); }
+button.stat .label { display: flex; justify-content: space-between; align-items: center; gap: .4rem; }
+button.stat .edit { width: .95rem; height: .95rem; }
+button.stat:hover .edit { color: var(--accent); }
 .label { font-size: .8rem; color: var(--muted); }
 .value { font-size: 1.2rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .value.big { font-size: 1.55rem; }

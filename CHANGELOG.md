@@ -8,6 +8,15 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+### Changed
+
+- The month's summary cards read in order: start balance, balance now, end
+  of month, free. The start balance card shows a pencil, so it is clear it
+  can be edited.
+- The "Free" card explains itself: income − expenses.
+
 ## [1.3.0] - 2026-12-05
 
 ### Added
@@ -106,7 +115,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/KandlerLi/tickbook/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/KandlerLi/tickbook/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/KandlerLi/tickbook/compare/v1.1.0...v1.1.1

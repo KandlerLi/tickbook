@@ -63,7 +63,7 @@ def test_start_balance_carries_over(client):
     post(client, "/m/2026-11/start", {"start_balance": "500"})
     html = page(client, "/m/2026-12")
     # November ends at 500 + 3000 - 1000, which is December's start.
-    assert re.search(r"Start balance</span>\s*<span class=\"value\">2,500.00", html)
+    assert re.search(r"Start balance<svg.*?</span>\s*<span class=\"value\">2,500.00", html)
 
 
 def test_change_from_month_keeps_past(client):
