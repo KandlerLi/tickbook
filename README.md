@@ -54,7 +54,8 @@ takes a couple of minutes a week.
 - 🎨 **Make it yours**: light, dark or system theme, an accent colour,
   colours per category, and the month format you prefer.
 - 🌍 **English, German and Chinese.**
-- 📱 **Works on your phone** as well as on the desktop.
+- 📱 **Works on your phone** as well as on the desktop, and goes on the home
+  screen as an app (Share → Add to Home Screen).
 - 🔒 **Private by design**: one small container, one SQLite file, no
   outbound network access, no telemetry. Several people can each have their
   own book on one instance.

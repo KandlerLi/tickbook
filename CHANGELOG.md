@@ -8,6 +8,15 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-06
+
+### Added
+
+- tickbook can go on a phone's home screen as an app: it shows the tickbook
+  icon instead of a letter, opens without the browser bar, and always starts
+  at the current month instead of the month it was added from. On an iPhone,
+  remove an icon added before this version and add it again.
+
 ## [1.6.0] - 2026-12-06
 
 ### Added
@@ -133,7 +142,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/KandlerLi/tickbook/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/KandlerLi/tickbook/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/KandlerLi/tickbook/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/KandlerLi/tickbook/compare/v1.3.0...v1.4.0
