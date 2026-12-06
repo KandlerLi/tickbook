@@ -154,7 +154,8 @@ SQL migration files applied in order on startup.
   range (12 months or all), a net-worth chart, accounts with latest balance
   and a sparkline; a dialog per account to enter a balance (one per day),
   see and delete its history, rename, change the kind or archive it.
-- **Settings**: language, categories, appearance; API tokens from 1.1.
+- **Settings**: language, number and month format, categories, appearance;
+  API tokens from 1.1.
 
 ## Architecture
 

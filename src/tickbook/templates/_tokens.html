@@ -19,6 +19,6 @@
       <option value="none">{{ t("tokens.no_expiry") }}</option>
     </select>
   </label>
-  <label class="expiry-custom">{{ t("tokens.custom_date") }} <input name="expiry_custom" type="date" min="{{ today }}"></label>
+  <label class="expiry-custom">{{ t("tokens.custom_date") }} <input name="expiry_custom" placeholder="{{ date_input(today) }}" autocomplete="off"></label>
   <p class="hint wide">{{ t("tokens.expiry_help") }}</p>
 {% endmacro %}

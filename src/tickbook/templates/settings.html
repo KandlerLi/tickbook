@@ -19,6 +19,25 @@
 </section>
 
 <section class="card">
+  <h2>{{ t("settings.number_format") }}</h2>
+  <form method="post" action="/settings/number-format" data-autosave>
+    <div class="radio-list">
+      <label>
+        <input type="radio" name="number_format" value="" {% if not number_format %}checked{% endif %}>
+        <span>{{ t("number_format.auto") }}<small>{{ "1.234.567,89" if locale == "de" else "1,234,567.89" }}</small></span>
+      </label>
+      {% for f in number_formats %}
+      <label>
+        <input type="radio" name="number_format" value="{{ f }}" {% if f == number_format %}checked{% endif %}>
+        <span>{{ "1.234.567,89" if f == "comma" else "1,234,567.89" }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
+  </form>
+</section>
+
+<section class="card">
   <h2>{{ t("settings.month_format") }}</h2>
   <form method="post" action="/settings/month-format" data-autosave>
     <div class="radio-list">

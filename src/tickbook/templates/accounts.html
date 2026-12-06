@@ -70,7 +70,7 @@
         <form method="post" action="/accounts/{{ a.id }}/balance" class="grid panel panel-1">
           <p class="hint wide">{{ t("accounts.balance_help") }}</p>
           <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></label>
-          <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}" required></label>
+          <label>{{ t("accounts.date") }} <input name="day" value="{{ date_input(today) }}" placeholder="{{ date_input(today) }}" autocomplete="off" required></label>
           <div class="actions wide">
             <button>{{ t("action.save") }}</button>
             <button type="button" class="secondary" data-close>{{ t("action.cancel") }}</button>
@@ -120,7 +120,7 @@
     <label>{{ t("field.name") }} <input name="name" required autofocus></label>
     <label>{{ t("field.kind") }} {{ kind_select() }}</label>
     <label>{{ t("accounts.balance") }} <input name="amount" inputmode="decimal"></label>
-    <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}"></label>
+    <label>{{ t("accounts.date") }} <input name="day" value="{{ date_input(today) }}" placeholder="{{ date_input(today) }}" autocomplete="off"></label>
     <p class="hint wide">{{ t("accounts.new_help") }}</p>
     <div class="actions wide">
       <button>{{ t("action.add") }}</button>
