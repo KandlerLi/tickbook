@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/month.png" width="800" alt="The month view: balance cards, then income and expenses, some ticked off">
+  <img src="docs/screenshots/month.png" width="800" alt="The month view: balance cards, then income and expenses, some ticked off and two marked overdue">
 </p>
 
 ## ✨ Why tickbook?
@@ -40,11 +40,12 @@ takes a couple of minutes a week.
   March? Change it *from March on*, and past months keep the old amount.
 - 🗓️ **Month view** filled automatically from your defaults. Change, remove
   or add an entry for just this month, enter the actual amount when it
-  differs, and drag entries into the order you like.
+  differs, and drag entries into the order you like. Ticked or removed by
+  mistake? Undo it. Entries past their due day are marked overdue.
 - 💶 **Balance cards**: the start balance carried over from last month (or
   set by hand), balance now, end of month, and what's free.
 - 🌊 **Sankey diagram** per month, from planned or actual amounts, showing
-  where your money goes in euros and percent.
+  where your money goes in your currency and percent.
 - 🏦 **Accounts and net worth**: note your balances now and then, and watch
   your net worth grow in a chart. Loans count against it.
 - 🤖 **Talk to your book**: connect claude.ai, the Claude apps, Claude
