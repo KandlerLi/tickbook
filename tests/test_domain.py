@@ -3,7 +3,8 @@ from datetime import date
 import pytest
 
 from tickbook.domain import (
-    Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, parse_amount, summarize,
+    Default, Entry, Override, add_months, days_overdue, entries_for_month, format_amount, format_amount_input,
+    format_date_input, parse_amount, parse_date, summarize,
 )
 
 
@@ -112,8 +113,10 @@ def test_parse_amount_rejects(text):
 
 
 def test_format_amount():
-    assert format_amount(117050, "de") == "1.170,50"
-    assert format_amount(-2358, "en") == "−23.58"
+    assert format_amount(117050) == "1.170,50"
+    assert format_amount(-2358, comma=False) == "−23.58"
+    assert format_amount_input(117050, comma=True) == "1170,50"
+    assert format_amount_input(117050) == "1170.50" and format_amount_input(None) == ""
 
 
 def test_month_order_goes_first_then_defaults_order():
@@ -128,6 +131,27 @@ def test_month_order_goes_first_then_defaults_order():
 
 def test_format_percent():
     from tickbook.domain import format_percent
-    assert format_percent(117000, 378592, "de") == "30,9 %"
-    assert format_percent(1, 3, "en") == "33.3%"
-    assert format_percent(5, 0, "zh") == "0.0%"
+    assert format_percent(117000, 378592) == "30,9 %"
+    assert format_percent(1, 3, comma=False, spaced=False) == "33.3%"
+    assert format_percent(1, 3, comma=True, spaced=False) == "33,3%"
+    assert format_percent(5, 0, comma=False, spaced=False) == "0.0%"
+
+
+@pytest.mark.parametrize("text, iso", [
+    ("2026-12-06", "2026-12-06"), ("6.12.2026", "2026-12-06"), ("06.12.26", "2026-12-06"),
+    ("06/12/2026", "2026-12-06"), (" 1/2/2027 ", "2027-02-01"),
+])
+def test_parse_date_reads_iso_or_day_first(text, iso):
+    assert parse_date(text) == iso
+
+
+@pytest.mark.parametrize("text", ["", "31.02.2026", "12-06-2026", "6.12", "2026/12/06"])
+def test_parse_date_rejects(text):
+    with pytest.raises(ValueError):
+        parse_date(text)
+
+
+def test_format_date_input():
+    assert format_date_input("2026-12-06", "dot") == "06.12.2026"
+    assert format_date_input("2026-12-06", "slash") == "06/12/2026"
+    assert format_date_input("2026-12-06", "iso") == "2026-12-06"

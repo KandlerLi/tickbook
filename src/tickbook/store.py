@@ -25,6 +25,10 @@ def set_month_format(conn, user_id: int, fmt: str | None) -> None:
     conn.execute("UPDATE users SET month_format = ? WHERE id = ?", (fmt, user_id))
 
 
+def set_number_format(conn, user_id: int, fmt: str | None) -> None:
+    conn.execute("UPDATE users SET number_format = ? WHERE id = ?", (fmt, user_id))
+
+
 # Categories
 
 def categories(conn, user_id: int) -> list[sqlite3.Row]:
