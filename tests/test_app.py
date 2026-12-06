@@ -40,6 +40,17 @@ def test_healthz_needs_no_auth(client):
     assert client.get("/healthz").text == "ok"
 
 
+
+def test_home_screen_opens_the_start_page_with_a_png_icon(client):
+    html = page(client, "/m/2026-12")
+    assert '<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">' in html
+    manifest = client.get("/static/manifest.webmanifest", headers=ALICE)
+    assert manifest.headers["content-type"] == "application/manifest+json"
+    assert manifest.json()["start_url"] == "/"
+    for path in ["/static/apple-touch-icon.png"] + [i["src"] for i in manifest.json()["icons"]]:
+        r = client.get(path, headers=ALICE)
+        assert r.status_code == 200 and r.content.startswith(b"\x89PNG")
+
 def test_month_filled_from_defaults(client):
     add_default(client)
     add_default(client, name="Jiayi", amount="208", kind="income")
