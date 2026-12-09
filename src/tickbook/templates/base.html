@@ -11,10 +11,10 @@
   <link rel="manifest" href="/static/manifest.webmanifest" crossorigin="use-credentials">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="tickbook">
-  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
   <link rel="stylesheet" href="/user.css?v={{ css_version }}">
   <script src="/static/htmx-2.0.11.min.js" defer></script>
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v={{ version }}" defer></script>
 </head>
 {% from "_dialog.html" import dialog with context %}
 <body hx-boost="true">
