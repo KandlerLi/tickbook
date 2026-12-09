@@ -400,6 +400,15 @@ def set_balance(conn, user_id: int, account_id: int, day: str, amount: int) -> b
     return True
 
 
+def balance_on(conn, account_id: int, day: str) -> int:
+    """The latest snapshot on or before `day`, 0 before the first one."""
+    row = conn.execute(
+        "SELECT amount FROM account_balances WHERE account_id = ? AND date <= ? ORDER BY date DESC, id DESC LIMIT 1",
+        (account_id, day),
+    ).fetchone()
+    return row["amount"] if row else 0
+
+
 def delete_balance(conn, user_id: int, balance_id: int) -> None:
     conn.execute(
         "DELETE FROM account_balances WHERE id = ? AND account_id IN "

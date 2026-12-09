@@ -137,6 +137,8 @@ last 12 months or all time.
 - Enter **loans** with a negative balance (−6,250.00), so they count against
   your net worth.
 - A second balance for the same day replaces the first.
+- Instead of a new balance you can **add** or **subtract** an amount, for
+  example a deposit: tickbook starts from the balance on that day.
 - **Archive** an account you've closed: it no longer counts, but its history
   stays.
 

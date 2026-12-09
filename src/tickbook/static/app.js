@@ -264,3 +264,12 @@ document.addEventListener("input", (event) => {
   for (let n = 0; pos < out.length && n < before; pos++) if (out[pos] !== group) n++;
   field.setSelectionRange(pos, pos);
 });
+
+// Adding to or subtracting from a balance starts from an empty amount, not the
+// prefilled balance; back on "new balance" the balance returns.
+document.addEventListener("change", (event) => {
+  if (!event.target.matches('.balance-mode input[name="mode"]')) return;
+  const amount = event.target.form.elements.amount;
+  amount.value = event.target.value === "set" ? amount.defaultValue : "";
+  amount.focus();
+});

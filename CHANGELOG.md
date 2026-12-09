@@ -8,6 +8,11 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+### Added
+
+- Entering an account balance can add to or subtract from the balance on that
+  day instead of replacing it.
+
 ## [1.10.0] - 2026-12-06
 
 ### Added
