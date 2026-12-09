@@ -500,11 +500,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/accounts/{account_id}/balance")
     def add_balance(account_id: int, c: C, amount: Annotated[str, Form()] = "",
-                    day: Annotated[str, Form()] = ""):
+                    day: Annotated[str, Form()] = "", mode: Annotated[str, Form()] = "set"):
         try:
             cents, snapshot_day = parse_amount(amount), iso_day(day)
         except ValueError:
             return back("/accounts", "amount")
+        if mode in ("add", "subtract"):
+            base = store.balance_on(c.conn, account_id, snapshot_day)
+            cents = base + cents if mode == "add" else base - cents
         if not store.set_balance(c.conn, c.uid, account_id, snapshot_day, cents):
             raise HTTPException(404)
         return back("/accounts")

@@ -99,7 +99,12 @@
 
         <form method="post" action="/accounts/{{ a.id }}/balance" class="grid panel panel-1">
           <p class="hint wide">{{ t("accounts.balance_help") }}</p>
-          <label>{{ t("accounts.balance") }} <span class="unit" data-unit="{{ currency_symbol }}"><input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></span></label>
+          <div class="radio-list wide balance-mode">
+            {% for m in ("set", "add", "subtract") %}
+            <label><input type="radio" name="mode" value="{{ m }}" {% if loop.first %}checked{% endif %}><span>{{ t("accounts.mode_" ~ m) }}</span></label>
+            {% endfor %}
+          </div>
+          <label>{{ t("field.amount") }} <span class="unit" data-unit="{{ currency_symbol }}"><input name="amount" inputmode="decimal" required autofocus value="{{ fmt_input(last[1]) if last else '' }}"></span></label>
           <label>{{ t("accounts.date") }} <input name="day" type="date" value="{{ today }}" required></label>
           <div class="actions wide">
             <button>{{ t("action.save") }}</button>

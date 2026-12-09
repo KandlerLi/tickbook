@@ -10,6 +10,8 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ### Added
 
+- Entering an account balance can add to or subtract from the balance on that
+  day instead of replacing it.
 - Accounts have an *Interest* tab for the interest paid per year, and the
   accounts page sums up this year's interest.
 - Optional tax-free allowance (e.g. a German Freistellungsauftrag): set your

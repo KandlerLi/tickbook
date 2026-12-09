@@ -312,6 +312,9 @@ section.card form > h3 { margin: 1.1rem 0 .45rem; font-size: .9rem; }
 .radio-list label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .radio-list input { min-height: 0; accent-color: var(--accent); }
 .radio-list small { color: var(--muted); display: block; }
+.radio-list.balance-mode { grid-template-columns: repeat(3, 1fr); margin: 0; }
+.balance-mode label { flex-direction: row; justify-content: center; padding: .45rem .5rem; font-size: .9rem; }
+.balance-mode input { width: auto; }
 
 .error { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); padding: .6rem .8rem; border-radius: var(--radius); }
 .empty, .intro { color: var(--muted); }
