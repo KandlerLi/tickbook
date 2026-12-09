@@ -8,6 +8,8 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-09
+
 ### Added
 
 - Entering an account balance can add to or subtract from the balance on that
@@ -221,7 +223,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/KandlerLi/tickbook/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/KandlerLi/tickbook/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/KandlerLi/tickbook/compare/v1.7.2...v1.8.0
