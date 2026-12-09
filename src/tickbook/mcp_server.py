@@ -380,6 +380,7 @@ def correct_default(conn, uid, args):
 
 def list_accounts(conn, uid, args):
     snaps = store.balances(conn, uid)
+    interest = store.interest(conn, uid)
     today = date.today().isoformat()
     accounts = []
     net_worth = 0
@@ -394,6 +395,8 @@ def list_accounts(conn, uid, args):
             "archived": bool(a["archived"]),
             "balance": money(latest[0][1]) if latest[0] else None,
             "balance_date": latest[0][0] if latest[0] else None,
+            "interest_by_year": {str(y): money(v) for y, v in interest.get(a["id"], {}).items()},
+            "tax_allowance": money(a["tax_allowance"]) if a["tax_allowance"] is not None else None,
         })
     return {"net_worth": money(net_worth), "accounts": accounts}
 
@@ -425,6 +428,17 @@ def add_account(conn, uid, args):
 def set_balance(conn, uid, args):
     account_id = int(args["account_id"])
     if not store.set_balance(conn, uid, account_id, day_arg(args, "date"), cents(args["amount"], negative=True)):
+        raise ToolError(f"No account {account_id}; list_accounts lists them")
+    return next(a for a in list_accounts(conn, uid, {})["accounts"] if a["account_id"] == account_id)
+
+
+def set_interest(conn, uid, args):
+    account_id = int(args["account_id"])
+    year = int(args["year"])
+    if not 1900 <= year <= 9999:
+        raise ToolError("year must be between 1900 and 9999")
+    amount = None if args["amount"] is None else cents(args["amount"])
+    if not store.set_interest(conn, uid, account_id, year, amount):
         raise ToolError(f"No account {account_id}; list_accounts lists them")
     return next(a for a in list_accounts(conn, uid, {})["accounts"] if a["account_id"] == account_id)
 
@@ -488,7 +502,8 @@ TOOLS = [
     Tool("correct_default", "Fix a mistake in a default in every month, past ones included. For real changes "
          "use change_default_from.", "defaults", "write",
          {"default_id": {"type": "integer"}} | DEFAULT_PROPS, ("default_id",), correct_default),
-    Tool("list_accounts", "Accounts with their latest balance, and the total net worth (archived ones excluded).",
+    Tool("list_accounts", "Accounts with their latest balance, interest paid per year and tax-free allowance, "
+         "and the total net worth (archived ones excluded).",
          "accounts", "read", {}, (), list_accounts),
     Tool("get_net_worth_history", "Net worth over time, at every date a balance was entered.", "accounts", "read",
          {"range": {"type": "string", "enum": ["12m", "all"]}}, (), get_net_worth_history),
@@ -499,6 +514,10 @@ TOOLS = [
     Tool("set_balance", "Enter an account's balance on a day (default today); replaces that day's balance. "
          "Loans are negative.", "accounts", "write",
          {"account_id": {"type": "integer"}, "amount": AMOUNT, "date": DAY}, ("account_id", "amount"), set_balance),
+    Tool("set_interest", "Set the total interest an account has paid in a year so far (replaces that year's "
+         "total); null removes the year.", "accounts", "write",
+         {"account_id": {"type": "integer"}, "year": {"type": "integer", "minimum": 1900, "maximum": 9999},
+          "amount": AMOUNT | {"type": ["string", "number", "null"]}}, ("account_id", "year", "amount"), set_interest),
 ]
 TOOLS_BY_NAME = {t.name: t for t in TOOLS}
 

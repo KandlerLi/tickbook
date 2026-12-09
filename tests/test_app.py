@@ -1,4 +1,5 @@
 import re
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -236,6 +237,30 @@ def test_same_day_balance_replaces(client):
     post(client, "/accounts/1/balance", {"amount": "250", "day": "2026-12-01"})
     html = page(client, "/accounts?range=all")
     assert html.count("class=\"date\"") == 1 and "250.00" in html
+
+
+def test_interest_against_the_tax_allowance(client):
+    post(client, "/accounts", {"name": "Savings", "kind": "savings", "amount": "", "day": ""})
+    post(client, "/accounts", {"name": "Depot", "kind": "depot", "amount": "", "day": ""})
+    year = str(date.today().year)
+    post(client, "/accounts/1/interest", {"year": year, "amount": "300"})
+    post(client, "/accounts/2/interest", {"year": year, "amount": "150"})
+    html = page(client, "/accounts")
+    assert f"Interest {year}" in html and "€450.00" in html and "Allowance left" not in html
+
+    post(client, "/settings/tax-allowance", {"tax_allowance": "1000"})
+    post(client, "/accounts/1", {"name": "Savings", "kind": "savings", "tax_allowance": "800"})
+    post(client, "/accounts/2", {"name": "Depot", "kind": "depot", "tax_allowance": "100"})
+    post(client, "/accounts/2", {"name": "Depot", "kind": "depot"})  # form without the field keeps it
+    html = page(client, "/accounts")
+    assert "€900.00" in html and "of your €1,000.00 allowance" in html
+    assert "€500.00" in html  # left: 800 - 300 on Savings
+    assert "€50.00" in html  # above: 150 - 100 on Depot
+
+    post(client, "/accounts/1/interest", {"year": year, "amount": ""})
+    assert "€150.00" in page(client, "/accounts")
+    assert client.post("/accounts/1/interest", data={"year": "12", "amount": "1"},
+                       headers=ALICE).headers["location"] == "/accounts?error=year"
 
 
 def test_accounts_are_isolated(client):

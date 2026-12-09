@@ -33,6 +33,10 @@ def set_currency(conn, user_id: int, code: str | None) -> None:
     conn.execute("UPDATE users SET currency = ? WHERE id = ?", (code, user_id))
 
 
+def set_tax_allowance(conn, user_id: int, amount: int | None) -> None:
+    conn.execute("UPDATE users SET tax_allowance = ? WHERE id = ?", (amount, user_id))
+
+
 def currency(conn, user_id: int) -> str:
     code = conn.execute("SELECT currency FROM users WHERE id = ?", (user_id,)).fetchone()[0]
     return code if code in CURRENCIES else DEFAULT_CURRENCY
@@ -364,7 +368,7 @@ def add_account(conn, user_id: int, name: str, kind: str) -> int:
 
 
 def update_account(conn, user_id: int, account_id: int, **fields) -> None:
-    cols = [f for f in ("name", "kind", "archived") if f in fields]
+    cols = [f for f in ("name", "kind", "archived", "tax_allowance") if f in fields]
     conn.execute(
         f"UPDATE accounts SET {', '.join(f'{c} = ?' for c in cols)} WHERE id = ? AND user_id = ?",
         (*(fields[c] for c in cols), account_id, user_id),
@@ -406,6 +410,41 @@ def delete_balance(conn, user_id: int, balance_id: int) -> None:
         "(SELECT id FROM accounts WHERE user_id = ?)",
         (balance_id, user_id),
     )
+
+
+def interest(conn, user_id: int) -> dict[int, dict[int, int]]:
+    """account id -> {year: interest paid that year}."""
+    rows = conn.execute(
+        "SELECT i.account_id, i.year, i.amount FROM account_interest i "
+        "JOIN accounts a ON a.id = i.account_id WHERE a.user_id = ? ORDER BY i.year",
+        (user_id,),
+    ).fetchall()
+    out: dict[int, dict[int, int]] = {}
+    for r in rows:
+        out.setdefault(r["account_id"], {})[r["year"]] = r["amount"]
+    return out
+
+
+def set_interest(conn, user_id: int, account_id: int, year: int, amount: int | None) -> bool:
+    """The year's interest total for an account; None removes it."""
+    if not own_account(conn, user_id, account_id):
+        return False
+    conn.execute("DELETE FROM account_interest WHERE account_id = ? AND year = ?", (account_id, year))
+    if amount is not None:
+        conn.execute("INSERT INTO account_interest (account_id, year, amount) VALUES (?, ?, ?)",
+                     (account_id, year, amount))
+    return True
+
+
+def allowance_summary(accounts, interest: dict[int, dict[int, int]], year: int) -> dict[str, int]:
+    """A year's interest against the allowance assigned to each account."""
+    paid = {a["id"]: interest.get(a["id"], {}).get(year, 0) for a in accounts}
+    return {
+        "interest": sum(paid.values()),
+        "assigned": sum(a["tax_allowance"] or 0 for a in accounts),
+        "left": sum(max(0, (a["tax_allowance"] or 0) - paid[a["id"]]) for a in accounts),
+        "over": sum(max(0, paid[a["id"]] - (a["tax_allowance"] or 0)) for a in accounts),
+    }
 
 
 # API tokens
