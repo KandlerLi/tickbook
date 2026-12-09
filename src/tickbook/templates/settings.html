@@ -23,6 +23,12 @@
     <noscript><button>{{ t("action.save") }}</button></noscript>
     <p class="hint" id="currency-help">{{ t("settings.currency_help") }}</p>
   </form>
+  <form method="post" action="/settings/tax-allowance" class="setting-row" data-autosave>
+    <label for="set-allowance">{{ t("settings.tax_allowance") }}</label>
+    <span class="unit" data-unit="{{ currency_symbol }}"><input id="set-allowance" name="tax_allowance" inputmode="decimal" aria-describedby="allowance-help" value="{{ fmt_input(user.tax_allowance) if user.tax_allowance else '' }}"></span>
+    <noscript><button>{{ t("action.save") }}</button></noscript>
+    <p class="hint" id="allowance-help">{{ t("settings.tax_allowance_help") }}</p>
+  </form>
 
   <form method="post" action="/settings/number-format" data-autosave>
     <h3>{{ t("settings.number_format") }}</h3>

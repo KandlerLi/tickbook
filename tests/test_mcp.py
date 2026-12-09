@@ -222,6 +222,16 @@ def test_accounts_tools(client):
     assert "kind is one of" in call_error(client, secret, "add_account", name="x", kind="bitcoin")
 
 
+def test_interest_tool(client):
+    secret = create_token(client, FULL)
+    giro = call(client, secret, "add_account", name="Savings", kind="savings")
+    result = call(client, secret, "set_interest", account_id=giro["account_id"], year=2026, amount="12.30")
+    assert result["interest_by_year"] == {"2026": "12.30"} and result["tax_allowance"] is None
+    removed = call(client, secret, "set_interest", account_id=giro["account_id"], year=2026, amount=None)
+    assert removed["interest_by_year"] == {}
+    assert "No account" in call_error(client, secret, "set_interest", account_id=99, year=2026, amount="1")
+
+
 def test_last_use_is_recorded(client):
     secret = create_token(client)
     assert "never used" in client.get("/settings", headers=ALICE).text

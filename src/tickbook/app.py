@@ -463,9 +463,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             since = (date.today().replace(day=1) - timedelta(days=365)).isoformat()
         series = networth.total_series(active, since)
         today = date.today().isoformat()
+        interest = store.interest(c.conn, c.uid)
         return render(
             request, c, "accounts.html",
             accounts=accts,
+            interest=interest,
+            year=date.today().year,
+            tax_allowance=c.user["tax_allowance"],
+            allowance=store.allowance_summary(accts, interest, date.today().year),
             snapshots=snaps,
             latest={aid: s[-1] for aid, s in snaps.items()},
             sparklines={aid: networth.sparkline([(d, v) for d, v, _ in s]) for aid, s in snaps.items()},
@@ -507,6 +512,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise HTTPException(404)
         return back("/accounts")
 
+    @app.post("/accounts/{account_id}/interest")
+    def set_interest(account_id: int, c: C, year: Annotated[str, Form()] = "",
+                     amount: Annotated[str, Form()] = ""):
+        try:
+            y, cents = int(year), amount_or_none(amount)
+        except ValueError:
+            return back("/accounts", "amount")
+        if not 1900 <= y <= 9999:
+            return back("/accounts", "year")
+        if not store.set_interest(c.conn, c.uid, account_id, y, cents):
+            raise HTTPException(404)
+        return back("/accounts")
+
     @app.post("/accounts/balances/{balance_id}/delete")
     def delete_balance(balance_id: int, c: C):
         store.delete_balance(c.conn, c.uid, balance_id)
@@ -514,11 +532,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/accounts/{account_id}")
     def edit_account(account_id: int, c: C, name: Annotated[str, Form()] = "",
-                     kind: Annotated[str, Form()] = "", archived: Annotated[str, Form()] = ""):
+                     kind: Annotated[str, Form()] = "", archived: Annotated[str, Form()] = "",
+                     tax_allowance: Annotated[str | None, Form()] = None):
         if not name.strip():
             return back("/accounts", "name")
+        fields = {}
+        if tax_allowance is not None:  # only sent while the allowance is switched on in the settings
+            try:
+                fields["tax_allowance"] = amount_or_none(tax_allowance)
+            except ValueError:
+                return back("/accounts", "amount")
         store.update_account(c.conn, c.uid, account_id, name=name.strip(),
-                             kind=kind if kind in store.ACCOUNT_KINDS else "other", archived=1 if archived else 0)
+                             kind=kind if kind in store.ACCOUNT_KINDS else "other", archived=1 if archived else 0,
+                             **fields)
         return back("/accounts")
 
     @app.post("/accounts/{account_id}/delete")
@@ -692,6 +718,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.post("/settings/currency")
     def set_currency(c: C, currency: Annotated[str, Form()] = ""):
         store.set_currency(c.conn, c.uid, currency if currency in CURRENCIES else None)
+        return back("/settings")
+
+    @app.post("/settings/tax-allowance")
+    def set_tax_allowance(c: C, tax_allowance: Annotated[str, Form()] = ""):
+        try:
+            store.set_tax_allowance(c.conn, c.uid, amount_or_none(tax_allowance))
+        except ValueError:
+            return back("/settings", "amount")
         return back("/settings")
 
     @app.post("/settings/categories")

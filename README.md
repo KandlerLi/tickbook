@@ -47,7 +47,9 @@ takes a couple of minutes a week.
 - 🌊 **Sankey diagram** per month, from planned or actual amounts, showing
   where your money goes in your currency and percent.
 - 🏦 **Accounts and net worth**: note your balances now and then, and watch
-  your net worth grow in a chart. Loans count against it.
+  your net worth grow in a chart. Loans count against it. Note the interest
+  each account paid per year and, if you like, how much of your tax-free
+  allowance is assigned to it and still left.
 - 🤖 **Talk to your book**: connect claude.ai, the Claude apps, Claude
   Code (or any MCP client) and ask "what's still open this month?" or "rent
   and power arrived, power was 81.40". Fine-grained permissions decide what

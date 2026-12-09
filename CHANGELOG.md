@@ -12,6 +12,18 @@ from), a minor version adds features, a patch version fixes bugs.
 
 - Entering an account balance can add to or subtract from the balance on that
   day instead of replacing it.
+- Accounts have an *Interest* tab for the interest paid per year, and the
+  accounts page sums up this year's interest.
+- Optional tax-free allowance (e.g. a German Freistellungsauftrag): set your
+  yearly allowance in the settings, assign parts of it to accounts, and see
+  how much is left and how much interest went above it.
+- MCP: `list_accounts` returns interest per year and the tax-free allowance;
+  `set_interest` sets an account's interest for a year.
+
+### Fixed
+
+- The "Archived" checkbox in an account's edit tab sits next to its label
+  again instead of stretching across the dialog.
 
 ## [1.10.0] - 2026-12-06
 

@@ -141,6 +141,14 @@ last 12 months or all time.
   example a deposit: tickbook starts from the balance on that day.
 - **Archive** an account you've closed: it no longer counts, but its history
   stays.
+- **Interest**: in an account's *Interest* tab, note what it has paid this
+  year so far and update the total when more comes in. The accounts page
+  sums up this year's interest.
+- **Tax-free allowance** (optional, e.g. a German *Freistellungsauftrag*):
+  enter your yearly allowance under *Settings → Language & region*, then
+  assign parts of it to accounts in their *Edit* tab. The accounts page shows
+  how much is assigned, how much is still left and how much interest went
+  above an account's allowance. Leave the setting empty and none of it shows.
 
 ## 🤖 Use tickbook with Claude (MCP)
 
