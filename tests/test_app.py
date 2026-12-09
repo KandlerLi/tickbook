@@ -238,6 +238,15 @@ def test_same_day_balance_replaces(client):
     assert html.count("class=\"date\"") == 1 and "250.00" in html
 
 
+def test_balance_add_and_subtract_start_from_that_days_balance(client):
+    post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "100", "day": "2026-11-01"})
+    post(client, "/accounts/1/balance", {"amount": "500", "day": "2026-12-01"})
+    post(client, "/accounts/1/balance", {"amount": "25,50", "day": "2026-11-15", "mode": "add"})
+    post(client, "/accounts/1/balance", {"amount": "40", "day": "2026-12-05", "mode": "subtract"})
+    html = page(client, "/accounts?range=all")
+    assert "€125.50" in html and "€460.00</span>" in html
+
+
 def test_accounts_are_isolated(client):
     post(client, "/accounts", {"name": "Giro", "kind": "checking", "amount": "100", "day": "2026-12-01"})
     bob = {"Remote-User": "bob"}
