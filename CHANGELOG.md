@@ -8,6 +8,19 @@ from), a minor version adds features, a patch version fixes bugs.
 
 ## [Unreleased]
 
+## [1.11.1] - 2026-12-09
+
+### Changed
+
+- Entering a balance picks =, + or − in a compact switch right in front of
+  the amount, instead of three large options.
+
+### Fixed
+
+- After an update the browser loads the new stylesheet and script instead of
+  keeping the old ones, which left the new *Interest* tab empty and the
+  balance options misdrawn.
+
 ## [1.11.0] - 2026-12-09
 
 ### Added
@@ -223,7 +236,8 @@ The first release.
   no outbound network access.
 - The version is shown on the settings page.
 
-[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.11.0...HEAD
+[Unreleased]: https://github.com/KandlerLi/tickbook/compare/v1.11.1...HEAD
+[1.11.1]: https://github.com/KandlerLi/tickbook/compare/v1.11.0...v1.11.1
 [1.11.0]: https://github.com/KandlerLi/tickbook/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/KandlerLi/tickbook/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/KandlerLi/tickbook/compare/v1.8.0...v1.9.0

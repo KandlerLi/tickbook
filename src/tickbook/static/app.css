@@ -312,9 +312,16 @@ section.card form > h3 { margin: 1.1rem 0 .45rem; font-size: .9rem; }
 .radio-list label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
 .radio-list input { min-height: 0; accent-color: var(--accent); }
 .radio-list small { color: var(--muted); display: block; }
-.radio-list.balance-mode { grid-template-columns: repeat(3, 1fr); margin: 0; }
-.balance-mode label { flex-direction: row; justify-content: center; padding: .45rem .5rem; font-size: .9rem; }
-.balance-mode input { width: auto; }
+/* Balance dialog: =, + or − in front of the amount. */
+.amount-field { grid-column: span 2; display: flex; flex-direction: column; gap: .2rem; font-size: .8rem; color: var(--muted); min-width: 0; }
+.amount-row { display: flex; gap: .4rem; }
+.amount-row .unit { flex: 1; min-width: 0; }
+.balance-mode { display: inline-flex; padding: .15rem; gap: .15rem; border-radius: 8px; background: var(--surface-2); }
+.balance-mode label { display: grid; place-items: center; width: 2.3rem; border-radius: 6px; cursor: pointer;
+  font-size: 1.15rem; font-weight: 650; color: var(--muted); }
+.balance-mode input { position: absolute; opacity: 0; pointer-events: none; }
+.balance-mode label:has(input:checked) { background: var(--surface); color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
+.balance-mode label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 .error { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); padding: .6rem .8rem; border-radius: var(--radius); }
 .empty, .intro { color: var(--muted); }

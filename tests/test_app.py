@@ -52,6 +52,13 @@ def test_home_screen_opens_the_start_page_with_a_png_icon(client):
         r = client.get(path, headers=ALICE)
         assert r.status_code == 200 and r.content.startswith(b"\x89PNG")
 
+def test_static_assets_carry_the_version(client):
+    # A browser keeps an unversioned app.css across an update, so new markup meets old styles.
+    html = page(client, "/accounts")
+    assert re.search(r'href="/static/app\.css\?v=[\w.]+"', html)
+    assert re.search(r'src="/static/app\.js\?v=[\w.]+"', html)
+
+
 def test_month_filled_from_defaults(client):
     add_default(client)
     add_default(client, name="Jiayi", amount="208", kind="income")
